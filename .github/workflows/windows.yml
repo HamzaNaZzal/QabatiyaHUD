@@ -59,6 +59,13 @@ jobs:
           persist-credentials: false
       - name: Build and verify the Windows ZIP and checksum
         run: python -B scripts/package_windows.py --commit "${{ github.sha }}" --output dist
+      - name: Check the ZIP before publishing the artifact
+        shell: pwsh
+        run: |
+          $packages = @(Get-ChildItem dist -File -Filter '*.zip')
+          if ($packages.Count -ne 1) { throw 'Expected one Windows package ZIP.' }
+          python -B scripts/check_privacy.py --file $packages[0].FullName
+          exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         with:
           name: qabatiya-windows-beta-assets
