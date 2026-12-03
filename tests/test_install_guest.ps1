@@ -3,12 +3,25 @@ $ErrorActionPreference='Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or !$env:RUNNER_TEMP) {
     throw 'Use only a disposable GitHub-hosted Windows runner.'
 }
-$repo=Split-Path -Parent $PSScriptRoot
+$checkout=Split-Path -Parent $PSScriptRoot
+$repo=Join-Path $env:RUNNER_TEMP ('Qabatiya package '+[char]0x0639)
+[void](New-Item -ItemType Directory -Path $repo)
+foreach ($directory in 'windows','wallpapers','skill') {
+    Copy-Item -LiteralPath (Join-Path $checkout $directory) -Destination $repo -Recurse
+}
 $installer=Join-Path $repo 'windows\restore_windows.ps1'
 $uninstaller=Join-Path $repo 'windows\uninstall_windows.ps1'
 $skin=Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Rainmeter\Skins\QabatiyaHUD'
 $before=Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'Rainmeter\Rainmeter.exe')
-& powershell.exe -NoProfile -File $installer -Language en -Offline -NoLaunch
+$dependencies=Join-Path $env:RUNNER_TEMP 'Qabatiya-dependencies'
+[void](New-Item -ItemType Directory -Path $dependencies)
+if (!$before) {
+    $rainmeter=(Get-Content -LiteralPath (Join-Path $repo 'windows\dependencies.json') -Raw | ConvertFrom-Json).rainmeter
+    $download=Join-Path $dependencies ([IO.Path]::GetFileName(([uri]$rainmeter.url).AbsolutePath))
+    Invoke-WebRequest -UseBasicParsing -Uri $rainmeter.url -TimeoutSec 60 -OutFile $download
+    if ((Get-FileHash -LiteralPath $download).Hash -ne $rainmeter.sha256) { throw 'Rainmeter test fixture checksum mismatch.' }
+}
+& powershell.exe -NoProfile -File $installer -Language en -Offline -NoLaunch -DependencyDirectory $dependencies
 if($LASTEXITCODE){throw 'Installation failed.'}
 $installed=Join-Path $skin '@Resources\State\live_data.inc'
 if(!(Select-String -LiteralPath $installed -Pattern '^PrayerSource=(Aladhan|Solar)$' -Quiet)){throw 'Offline data was not generated.'}
