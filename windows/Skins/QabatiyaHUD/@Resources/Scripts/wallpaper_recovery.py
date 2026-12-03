@@ -6,13 +6,14 @@ from pathlib import Path
 import shutil
 import sys
 import time
-import winreg
 
 from backdrop import Wallpaper
 from wallpaper_rotation import WALLPAPERS, broadcast_picture, picture_settings, same_picture
 
 
 def background_type():
+    import winreg
+
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
                             r"Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers") as key:

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+cd /usr/share/qabatiya-hud
+exec /usr/bin/python3 -EB -m linux.qabatiya_hud "$@"

@@ -6,7 +6,6 @@ import json
 import os
 from pathlib import Path
 import time
-import winreg
 
 from backdrop import Wallpaper, bind, contains
 
@@ -50,6 +49,8 @@ def broadcast_picture(target):
 
 
 def apply_picture(desktop, target):
+    import winreg
+
     if not desktop.com:
         raise OSError("Windows desktop wallpaper service is unavailable.")
     set_position = desktop.method(10, ct.c_long, wt.UINT)

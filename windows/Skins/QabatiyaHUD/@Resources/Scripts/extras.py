@@ -86,7 +86,8 @@ def quote_feed(ticker, fetch):
     return {"value": price, "time": timestamp}
 
 
-def refresh_feeds(now, options, verse_code, cache, fetch, offline):
+def refresh_feeds(now, options, verse_code, cache, fetch, offline, enabled=None):
+    enabled = {'verse', 'matches', 'markets'} if enabled is None else enabled
     if offline:
         return False
     when = int(now.timestamp())
@@ -106,13 +107,13 @@ def refresh_feeds(now, options, verse_code, cache, fetch, offline):
 
     with ThreadPoolExecutor(max_workers=8) as workers:
         pending = {}
-        if verse_code not in verses and allow("verse", 900 if cache.get("verseError") else 150):
+        if "verse" in enabled and verse_code not in verses and allow("verse", 900 if cache.get("verseError") else 150):
             url = f"https://api.alquran.cloud/v1/ayah/{verse_code}/quran-uthmani"
             pending["verse"] = workers.submit(fetch, url)
-        if allow(fixture_attempt, 1200):
+        if "matches" in enabled and allow(fixture_attempt, 1200):
             pending["matches"] = workers.submit(fixture_feed, now, options, fetch)
         for key, ticker in MARKETS.items():
-            if allow(key, 900):
+            if "markets" in enabled and allow(key, 900):
                 pending[key] = workers.submit(quote_feed, ticker, fetch)
         for key, job in pending.items():
             changed = True
@@ -228,9 +229,10 @@ def year_png(target, count, today):
     temporary.replace(target)
 
 
-def extras_snapshot(now, resources, load_json, save_cache, fetch, eastern, display_time, offline):
+def extras_snapshot(now, resources, load_json, save_cache, fetch, eastern, display_time, offline,
+                    *, options=None, enabled=None, render_image=True):
     resources = Path(resources)
-    options = settings(resources)
+    options = settings(resources) if options is None else options
     day = now.date()
     slot = day.toordinal()
     if options.get("VerseMode", "").strip().lower() == "3min":
@@ -239,7 +241,7 @@ def extras_snapshot(now, resources, load_json, save_cache, fetch, eastern, displ
     hadith_number, hadith = HADITHS[slot % len(HADITHS)]
     cache_path = resources / "Cache" / "companion_cache.json"
     cache = load_json(cache_path)
-    if refresh_feeds(now, options, code, cache, fetch, offline):
+    if refresh_feeds(now, options, code, cache, fetch, offline, enabled):
         save_cache(cache_path, cache)
     verse = cache.get("verses", {}).get(code) or verse
     total = day.replace(month=12, day=31).timetuple().tm_yday
@@ -247,8 +249,9 @@ def extras_snapshot(now, resources, load_json, save_cache, fetch, eastern, displ
     image = f"YearDots-{total}-{current}.png"
     state_dir = resources / "State"
     target = state_dir / image
-    state_dir.mkdir(exist_ok=True)
-    if not target.exists():
+    if render_image:
+        state_dir.mkdir(exist_ok=True)
+    if render_image and not target.exists():
         year_png(target, total, current)
         for old in state_dir.glob("YearDots-*.png"):
             if old != target:

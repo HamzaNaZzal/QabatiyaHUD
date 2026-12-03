@@ -1,6 +1,6 @@
 """Opt-in presentation and power controls, shared by both updater loops."""
 import ctypes as ct
-import winreg
+import sys
 
 
 class PowerStatus(ct.Structure):
@@ -10,6 +10,8 @@ class PowerStatus(ct.Structure):
 
 
 def battery_power():
+    if sys.platform != "win32":
+        return False
     status = PowerStatus()
     return bool(ct.windll.kernel32.GetSystemPowerStatus(ct.byref(status)) and status.ac == 0
                 and status.battery != 255 and not status.battery & 128)
@@ -22,6 +24,10 @@ def low_activity(preferences, on_battery=battery_power):
 def effective_appearance(preference):
     if preference != "auto":
         return preference
+    if sys.platform != "win32":
+        return "glass"
+    import winreg
+
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as key:
             return "light" if winreg.QueryValueEx(key, "AppsUseLightTheme")[0] else "dark"

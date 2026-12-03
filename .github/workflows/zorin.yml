@@ -1,0 +1,58 @@
+name: Zorin checks
+on:
+  push:
+    branches: [main, zorin-development]
+    paths:
+      - 'core/**'
+      - 'linux/**'
+      - 'scripts/package_zorin.py'
+      - 'scripts/check_privacy.py'
+      - 'tests/**'
+      - 'windows/Skins/QabatiyaHUD/@Resources/**'
+      - '.github/workflows/zorin.yml'
+  pull_request:
+    paths:
+      - 'core/**'
+      - 'linux/**'
+      - 'scripts/package_zorin.py'
+      - 'scripts/check_privacy.py'
+      - 'tests/**'
+      - 'windows/Skins/QabatiyaHUD/@Resources/**'
+      - '.github/workflows/zorin.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check source privacy
+        run: python3 -B scripts/check_privacy.py
+      - name: Install desktop test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gir1.2-ayatanaappindicator3-0.1 gstreamer1.0-plugins-base-apps gstreamer1.0-plugins-good xvfb xauth dbus-x11 desktop-file-utils
+      - name: Run Python tests
+        run: /usr/bin/python3 -B -m unittest discover -s tests -v
+      - name: Exercise the GTK desktop
+        env:
+          GSETTINGS_BACKEND: memory
+        run: dbus-run-session -- xvfb-run -a /usr/bin/python3 -B tests/smoke_zorin.py
+      - name: Build and check the Debian package
+        run: |
+          desktop-file-validate linux/package/*.desktop
+          python3 -B scripts/package_zorin.py --commit "$GITHUB_SHA"
+          (cd dist && sha256sum --check *.deb.sha256)
+          scripts/verify_zorin_package.sh dist/*.deb
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: qabatiya-zorin-beta-assets
+          path: |
+            dist/*.deb
+            dist/*.deb.sha256
+          if-no-files-found: error

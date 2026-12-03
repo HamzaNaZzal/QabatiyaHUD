@@ -1,0 +1,1 @@
+"""Shared QabatiyaHUD data access."""

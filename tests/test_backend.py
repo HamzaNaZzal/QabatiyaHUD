@@ -139,12 +139,15 @@ class HudTests(unittest.TestCase):
         wav.touch()
         names = {"Fajr": "الفجر"}
         prefs = normalize({"AdhanWav": str(wav)}, strict=True)
-        with patch("prayer_alerts.winsound.PlaySound") as sound:
+        with patch("prayer_alerts.winsound") as sound:
+            sound.SND_FILENAME = 1
+            sound.SND_ASYNC = 2
+            sound.SND_NODEFAULT = 4
             queue_alert(200, [{"FajrEpoch": 200}], names, "zone", hud.load_json, hud.save_cache, journal)
             queue_alert(210, [{"FajrEpoch": 200}], names, "zone", hud.load_json, hud.save_cache, journal)
             play_alert(self.resources, prefs, hud.load_json, hud.save_cache, 210)
             play_alert(self.resources, prefs, hud.load_json, hud.save_cache, 220)
-            self.assertEqual(sound.call_count, 1)
+            sound.PlaySound.assert_called_once_with(str(wav), 7)
         self.assertEqual(hud.load_json(journal)["id"], "zone:Fajr:200")
 
     def test_preferences_transfer_and_modes(self):

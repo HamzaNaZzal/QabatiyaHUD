@@ -30,3 +30,9 @@ For a standalone image or ZIP, use `--file`. Keep audit results and private term
 lists outside the repository. Set the clone-local `user.email` to the noreply address from your GitHub email
 settings. Verify the effective author and committer with `git var GIT_AUTHOR_IDENT`
 and `git var GIT_COMMITTER_IDENT` before you publish.
+
+## Develop on Zorin OS
+
+See [the Linux guide](linux/README.md) and [the Arabic guide](linux/README.ar.md)
+for dependencies, native testing, packaging and desktop-specific controls.
+Windows Rainmeter integration continues to use its own workflow.

@@ -133,8 +133,9 @@ def fetch_month(month, location):
     return result
 
 
-def refresh_prayers(today, timestamp, location, force=False):
-    path = location.cache_root(CACHE) / "prayer_cache.json"
+def refresh_prayers(today, timestamp, location, force=False, *, cache_root=None, offline=None):
+    offline = OFFLINE if offline is None else offline
+    path = location.cache_root(CACHE if cache_root is None else cache_root) / "prayer_cache.json"
     cache = load_json(path)
     months = cache.get("months", {})
     attempts = cache.get("attempts", {})
@@ -143,7 +144,7 @@ def refresh_prayers(today, timestamp, location, force=False):
     upcoming = next_month(current)
     for month in (current, upcoming):
         key = month.strftime("%Y-%m")
-        if OFFLINE or (not force and (key in months or timestamp - attempts.get(key, 0) < 900)):
+        if offline or (not force and (key in months or timestamp - attempts.get(key, 0) < 900)):
             continue
         attempts[key] = timestamp
         changed = True
@@ -207,10 +208,11 @@ def solar_times(day, location, zone):
     return result
 
 
-def refresh_weather(timestamp, location, force=False):
-    path = location.cache_root(CACHE) / "weather_cache.json"
+def refresh_weather(timestamp, location, force=False, *, cache_root=None, offline=None):
+    offline = OFFLINE if offline is None else offline
+    path = location.cache_root(CACHE if cache_root is None else cache_root) / "weather_cache.json"
     cache = load_json(path)
-    if not OFFLINE and (force or timestamp - cache.get("attempted", 0) >= 900):
+    if not offline and (force or timestamp - cache.get("attempted", 0) >= 900):
         cache["attempted"] = timestamp
         try:
             params = {
@@ -341,7 +343,8 @@ def temperature(value):
     return "—" if value is None else f"{eastern(round(value))}°"
 
 
-def snapshot(now, rows, weather, table, location, on_days=None):
+def snapshot(now, rows, weather, table, location, on_days=None, *, offline=None):
+    offline = OFFLINE if offline is None else offline
     current_day = now.date()
     data = weather.get("data", {})
     zone = now.tzinfo
@@ -373,7 +376,7 @@ def snapshot(now, rows, weather, table, location, on_days=None):
     )
     fresh = (
         weather.get("fetched", 0) >= weather.get("attempted", 0)
-        and now.timestamp() - weather.get("fetched", 0) < 1320 and not OFFLINE
+        and now.timestamp() - weather.get("fetched", 0) < 1320 and not offline
     )
     countdown, active = countdown_snapshot(now, days)
     values = {

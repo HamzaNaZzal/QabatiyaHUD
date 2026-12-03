@@ -1,6 +1,11 @@
 """Queue a due Adhan once and play selected local WAV audio from the sampler."""
 from pathlib import Path
-import winsound
+import sys
+
+if sys.platform == "win32":
+    import winsound
+else:
+    winsound = None
 
 
 def queue_alert(now, snapshots, names, location_id, load, save, journal):
@@ -15,6 +20,8 @@ def queue_alert(now, snapshots, names, location_id, load, save, journal):
 
 
 def play_alert(resources, prefs, load, save, now):
+    if winsound is None:
+        return
     record = load(Path(resources) / "State/prayer-alert.json")
     played = Path(resources) / "State/prayer-audio.json"
     wav = prefs["AdhanWav"]

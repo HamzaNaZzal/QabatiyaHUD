@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=QabatiyaHUD
+Name[ar]=واجهة قباطية
+Comment=Desktop prayer times, calendars and weather
+Comment[ar]=مواقيت الصلاة والتقويم والطقس على سطح المكتب
+Exec=qabatiya-hud
+Icon=preferences-system-time
+Terminal=false
+Categories=Utility;
+StartupWMClass=io.github.HamzaNazzal.QabatiyaHUD
