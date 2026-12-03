@@ -2,7 +2,7 @@
 
 ## What the virtual desktop test established
 
-The visible HUD was launched on a disposable GitHub-hosted Windows runner. Rainmeter was absent before setup, and setup installed it from a SHA-256-verified dependency installer. Python was already present on that runner. A separate Windows Sandbox attempt reached the Python installer while the guest's script policy blocked the PowerShell setup, and no Python setup completion was recorded. Automatic installation starting with both dependencies absent remains unverified.
+Two isolated tests reached the desktop. On the GitHub-hosted Windows runner, setup installed Rainmeter from a SHA-256-verified dependency installer and launched the HUD. Python was already present. In a separate Windows 11 Enterprise Sandbox guest (build 26100.9711), the native test harness found no Python on PATH and no Rainmeter at its expected installation path before setup. It ran the verified Python 3.13.12 and Rainmeter 4.5.28 native installers without a restart. Both exited with code 0. The guest then generated an offline HUD snapshot from the included prayer data and confirmed eight visible Rainmeter widgets inside the 1520×998 display with zero overlap. The packaged PowerShell installer in that same Sandbox remains unverified because the guest's Restricted execution policy blocked it.
 
 ## v0.2.0-beta development verification
 
@@ -46,7 +46,7 @@ The visible HUD was launched on a disposable GitHub-hosted Windows runner. Rainm
 | --- | --- |
 | Host operating system | Windows 11 Pro. The host stayed running and its installed Rainmeter configuration, applications, wallpapers, and boot settings were outside the test scope. |
 | Windows Sandbox | Operational and reported Windows 11 Enterprise, build 26100.9711. Package copies were mapped read-only, networking and clipboard sharing were disabled, and results used a dedicated temporary folder. |
-| Clean Sandbox automatic installation | Not completed. The guest reported Restricted PowerShell policy. A separate attempt reached the official native Python installer but produced no completion result. No policy or permission prompt was bypassed. |
+| Clean Sandbox dependency installation | The separate native harness completed. The verified Python installer, verified Rainmeter installer, and live HUD probe each exited with code 0. The packaged PowerShell path was blocked by the guest's Restricted execution policy. No policy or permission prompt was bypassed. |
 | Backend tests | Nine tests passed locally. They cover offline generation, Arabic numerals, Hijri and Gregorian dates, Ramadan, countdowns, city and weather fallback, cache isolation, wallpaper timer dispatch, fixtures and market parsers, year artwork, and UTF-16 skin files. |
 | Setup simulations | PowerShell verification passed for journal replacement, file recovery, ownership guards, Unicode path fixtures, script parsing, and six display cases including negative virtual coordinates. These are simulated cases. |
 | Live provider probes | Aladhan returned a 31-day month, Open-Meteo returned five forecast rows and resolved London, TheSportsDB returned three fixtures for the checked date, and Yahoo Finance returned a gold quote. These are point-in-time checks. |
@@ -60,7 +60,7 @@ A read-only sample of the existing, unchanged host Rainmeter process measured 63
 
 ## Remaining checks and release readiness
 
-Keep this version a beta. Confirm clean consumer Windows setup starting without either dependency and exercise the installer and uninstaller in a permitted Sandbox. Verify wallpaper restoration, the Rainmeter profile under an Arabic Windows account, actual DPI changes, physical dual monitors, and Windows 10. Six modeled display cases and one 1024×768 virtual desktop were exercised. Verify city entry, live text and fonts, manual wallpaper changes, and optional widget rendering on an interactive desktop before collecting new screenshots or a GIF. Local runtime and recovery logs can contain profile paths. Review them before sharing.
+Keep this version a beta. Run the packaged installer and uninstaller on a clean consumer Windows system or a permitted Sandbox starting without either dependency. Verify the Rainmeter profile under an Arabic Windows account, actual DPI changes, physical dual monitors, and Windows 10. Six modeled display cases and virtual displays at 1024×768 and 1520×998 were exercised. Verify city entry, live text and fonts, manual wallpaper changes, and optional widget rendering on an interactive desktop before collecting new screenshots or a GIF. Keep local runtime logs private unless reviewed for profile paths.
 
 The beta ZIP includes the launchers, portable settings, fonts, plugin, manifests, and documentation. It does not require Git on the destination PC. The ZIP and checksum are intended for the GitHub beta prerelease. No stable release is planned from this verification round.
 
