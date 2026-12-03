@@ -18,6 +18,8 @@ from extras import extras_snapshot, wallpaper_sample
 from backdrop import run_sampler
 from wallpaper_rotation import rotate
 from preferences import read_preferences
+from desktop_modes import low_activity, effective_appearance
+from prayer_alerts import queue_alert, play_alert
 
 RESOURCES = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(RESOURCES, "Cache")
@@ -339,12 +341,14 @@ def temperature(value):
     return "—" if value is None else f"{eastern(round(value))}°"
 
 
-def snapshot(now, rows, weather, table, location):
+def snapshot(now, rows, weather, table, location, on_days=None):
     current_day = now.date()
     data = weather.get("data", {})
     zone = now.tzinfo
     days = [day_state(current_day + timedelta(days=i), data, rows, table, location, zone)
             for i in (-1, 0, 1, 2)]
+    if on_days:
+        on_days(days[:2])
     local_offsets = [
         int(datetime.fromtimestamp(now.timestamp() + seconds, zone).utcoffset().total_seconds())
         for seconds in (0, 86400)
@@ -413,29 +417,40 @@ def snapshot(now, rows, weather, table, location):
     return values
 
 
-def glass_colors(luminance, blend=None):
+def glass_colors(luminance, blend=None, appearance="glass"):
     # White glass throughout. Crossfade its alpha as the background brightens.
     progress = (1 if luminance > 155 else 0) if blend is None else blend
     frost = f"255,255,255,{round(22 + 12 * progress)}"
     rim = "255,255,255,70"
     text = "255,255,255,250"
+    shadow = "0,0,0,165"
+    gold = "245,205,110,255"
+    active = "255,255,255,62"
+    if appearance == "light":
+        frost, active, rim = "255,255,255,115", "255,255,255,175", "255,255,255,130"
+        text, shadow, gold = "22,26,34,250", "255,255,255,100", "125,73,7,255"
+    elif appearance == "dark":
+        frost, active, rim = "20,25,35,74", "26,32,44,120", "255,255,255,85"
     return {
         "Glass": frost, "PillGlass": frost, "QuietFill": frost,
         "GlassBorder": rim, "PillBorder": rim, "QuietBorder": rim,
-        "ActiveFill": "255,255,255,62", "ActiveBorder": rim,
+        "ActiveFill": active, "ActiveBorder": rim,
         "White": text, "Secondary": text, "QuietText": text, "ActiveText": text,
-        "Warm": "245,205,110,255", "TextShadow": "0,0,0,165",
+        "Warm": gold, "TextShadow": shadow,
     }
 
 
 def main(location, force=False, next_wallpaper=False):
     preferences = read_preferences(RESOURCES)
+    limited = low_activity(preferences)
+    appearance = effective_appearance(preferences["Appearance"])
     effective = replace(location, Method=preferences["Method"]) if preferences["Method"] else location
     try:
         if next_wallpaper and not preferences["WallpaperEnabled"]:
             raise OSError("Wallpaper integration is disabled in settings.")
         picture = (rotate(RESOURCES, load_json, save_cache, write_state, advance=next_wallpaper,
-                          interval=preferences["WallpaperSeconds"]) if preferences["WallpaperEnabled"] else None)
+                          interval=preferences["WallpaperSeconds"], folder=preferences["WallpaperFolder"])
+                   if preferences["WallpaperEnabled"] and (not limited or next_wallpaper) else None)
     except (OSError, ValueError) as error:
         if next_wallpaper:
             raise
@@ -446,12 +461,17 @@ def main(location, force=False, next_wallpaper=False):
     rows = refresh_prayers(now.date(), timestamp, effective, force=force)
     weather = refresh_weather(timestamp, location, force=force)
     table = load_json(CALENDAR / "umm_al_qura.json")
-    values = snapshot(now, rows, weather, table, effective)
-    zones = wallpaper_sample(Path(RESOURCES), load_json, save_cache, picture=picture)
+    def alert(days):
+        if not OFFLINE and (preferences["PrayerNotifications"] or preferences["AdhanWav"]):
+            queue_alert(timestamp, days, {key: NAMES[key] for key in IQAMAH}, location.Timezone,
+                        load_json, save_cache, LOCATION.with_name("prayer-alert.json"))
+
+    values = snapshot(now, rows, weather, table, effective, on_days=alert)
+    zones = {} if limited else wallpaper_sample(Path(RESOURCES), load_json, save_cache, picture=picture)
     for zone in ("Left", "Center", "Right"):
-        values.update({zone + key: value for key, value in glass_colors(zones.get(zone, 104)).items()})
+        values.update({zone + key: value for key, value in glass_colors(zones.get(zone, 104), appearance=appearance).items()})
     values.update(extras_snapshot(
-        now, RESOURCES, load_json, save_cache, request_json, eastern, display_time, OFFLINE
+        now, RESOURCES, load_json, save_cache, request_json, eastern, display_time, OFFLINE or limited
     ))
     output = "[Variables]\n; QabatiyaHUD snapshot. Replaced atomically by update_hud.py.\n"
     output += "".join(f"{key}={value}\n" for key, value in values.items())
@@ -496,7 +516,12 @@ def cli():
     parser.add_argument("--show-errors", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.glass_live or args.glass_once:
-        run_sampler(RESOURCES, atomic_write, load_json, save_cache, glass_colors, once=args.glass_once)
+        def options():
+            prefs = read_preferences(RESOURCES)
+            if prefs["AdhanWav"] and not OFFLINE:
+                play_alert(RESOURCES, prefs, load_json, save_cache, int(time.time()))
+            return low_activity(prefs), effective_appearance(prefs["Appearance"])
+        run_sampler(RESOURCES, atomic_write, load_json, save_cache, glass_colors, options, once=args.glass_once)
         return
     selecting = args.set_city is not None or args.set_city_file is not None
     immediate = selecting or args.next_wallpaper

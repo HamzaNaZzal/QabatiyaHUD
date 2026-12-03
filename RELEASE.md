@@ -1,21 +1,17 @@
-# QabatiyaHUD v0.1.1-beta · الإصدار التجريبي
+# QabatiyaHUD v0.2.0-beta · الإصدار التجريبي
 
 ## English
 
-- Wallpaper recovery restores and verifies the previous shared Windows picture and placement. It can use the saved copy if the original is missing, and preserves later independent wallpaper choices. A recovery error leaves uninstall retryable.
-- Settings now includes **Check for updates** in English and Arabic. It checks GitHub only on request and shows a release link when available.
-- The package includes the bilingual guides, updated changelog, and the latest validated Rainmeter configurations.
+This beta adds a bilingual installation wizard, system tray controls, display-aware widget arrangement, diagnostic explanations, and settings import and export. It adds Windows light/dark appearance, local wallpaper folders, Adhan WAV audio, prayer notifications, and optional low-activity modes for gaming and battery power. Existing managed widget positions are preserved during upgrades unless you request a layout reset.
 
-Download **QabatiyaHUD-v0.1.1-beta-windows.zip** and compare its SHA-256 with the attached checksum. Extract the ZIP and open **Restore-Windows.cmd**. Use **Settings-Windows.cmd** for preferences or **Uninstall-Windows.cmd** to remove the HUD. For an existing managed installation, run Restore from the new package. See the [English guide](README.md), [Arabic guide](README.ar.md), and [verification report](FINAL_REPORT.md).
+Download **QabatiyaHUD-v0.2.0-beta-windows.zip** and compare its SHA-256 with the attached checksum. Extract it and open **Install-Windows.cmd**. Use **Restore-Windows.cmd** for command-line setup, **Settings-Windows.cmd** for preferences, and **Tray-Windows.cmd** for tray controls.
 
-This release remains beta. Clean consumer Windows setup with neither dependency installed, physical dual monitors, and DPI changes still need field verification. Setup follows Windows script policy. Dependency installation can require administrator approval.
+Automatic layout changes and visual notifications require the tray to be open. The project remains in beta while clean setup with both dependencies absent, physical monitor and DPI changes, audible playback, and a physical laptop battery transition still need field verification. See the [English guide](README.md), [Arabic guide](README.ar.md), and [verification report](FINAL_REPORT.md).
 
 ## العربية
 
-- يستعيد الإصدار صورة خلفية ويندوز المشتركة وموضعها السابقين ويتحقق منهما. يمكنه استخدام النسخة المحفوظة عند فقد الصورة الأصلية، ويحافظ على الخلفية التي يختارها المستخدم لاحقاً بشكل مستقل. يمكنك إعادة محاولة الإزالة إذا تعذّرت الاستعادة.
-- تتضمّن الإعدادات زر **التحقق من التحديثات** بالعربية والإنجليزية. يتصل الزر بـ GitHub عند الطلب فقط ويعرض رابط الإصدار عند توفره.
-- تتضمّن الحزمة الدليلين العربي والإنجليزي، وسجل التغييرات المحدّث، وملفات إعداد Rainmeter التي تم التحقق منها.
+يضيف هذا الإصدار التجريبي معالج تثبيت ثنائي اللغة، وقائمة في شريط النظام، وترتيباً للواجهات وفق الشاشات، وأداة تشخيص، واستيراد الإعدادات وتصديرها. كما يدعم المظهر الفاتح والداكن في ويندوز، ومجلدات الخلفيات المحلية، وصوت الأذان بصيغة WAV، وتنبيهات الصلاة، ووضعَي الألعاب وتوفير الطاقة على البطارية. تُحفظ مواضع الواجهات عند الترقية المُدارة إلا عند طلب إعادة ضبط التخطيط.
 
-نزّل **QabatiyaHUD-v0.1.1-beta-windows.zip** وطابق بصمة SHA-256 مع الملف المرفق. فك الضغط وشغّل **Restore-Windows.cmd**. استخدم **Settings-Windows.cmd** للإعدادات أو **Uninstall-Windows.cmd** لإزالة الواجهة. لتحديث تثبيت مُدار مسبقاً، شغّل برنامج الاستعادة من الحزمة الجديدة. راجع [الدليل العربي](README.ar.md) و[الدليل الإنجليزي](README.md) و[تقرير التحقق](FINAL_REPORT.md).
+نزّل **QabatiyaHUD-v0.2.0-beta-windows.zip** وطابق بصمة SHA-256 مع الملف المرفق. فك الضغط وشغّل **Install-Windows.cmd**. استخدم **Restore-Windows.cmd** للتثبيت من الطرفية، و**Settings-Windows.cmd** للإعدادات، و**Tray-Windows.cmd** لقائمة شريط النظام.
 
-هذا إصدار تجريبي. لا يزال التثبيت على ويندوز دون متطلبات مثبتة مسبقاً، واستخدام شاشتين فعليتين، وتغيير مقياس العرض بحاجة إلى اختبار ميداني. يلتزم برنامج التثبيت بسياسة تشغيل البرامج النصية في ويندوز، وقد يتطلب تثبيت المتطلبات إذن المسؤول.
+يتطلّب الترتيب التلقائي والتنبيهات المرئية تشغيل رمز شريط النظام. يبقى الإصدار تجريبياً إلى حين التحقق ميدانياً من تثبيت المتطلبات على نظام نظيف، وتغيّر الشاشات الفعلية ومقياس العرض، وتشغيل الصوت، والانتقال إلى البطارية على حاسوب محمول. راجع [الدليل العربي](README.ar.md) و[الدليل الإنجليزي](README.md) و[تقرير التحقق](FINAL_REPORT.md).

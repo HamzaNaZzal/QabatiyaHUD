@@ -1,6 +1,7 @@
 """Exercise native wallpaper recovery only on a disposable hosted runner."""
 import ctypes as ct
 from ctypes import wintypes as wt
+import json
 import os
 from pathlib import Path
 import struct
@@ -41,8 +42,11 @@ def main():
         desktop = Wallpaper(resources, lambda _: {}, lambda *_: None)
         recovery = resources / "Scripts/wallpaper_recovery.py"
 
-        def run(action):
-            subprocess.run([sys.executable, "-B", str(recovery), action, str(output)], check=True)
+        def run(action, journal=None):
+            args = [sys.executable, "-B", str(recovery), action, str(output)]
+            if journal:
+                args.append(str(journal))
+            subprocess.run(args, check=True)
             desktop.refresh()
 
         try:
@@ -62,7 +66,16 @@ def main():
             apply_picture(desktop, manual)
             run("restore-owned")
             assert same_picture(desktop, manual) and picture_settings(desktop) == (True, 4)
-            print("Native Windows wallpaper recovery: original picture, position, backup and independent choice passed.")
+            custom = directory / "custom picture.bmp"
+            bitmap(custom, (120, 122, 125))
+            journal = directory / "wallpaper_state.json"
+            journal.write_text(json.dumps({"path": str(custom)}), encoding="utf-8")
+            run("restore-owned", journal)
+            assert same_picture(desktop, manual), "An unselected image in the same folder was claimed"
+            apply_picture(desktop, custom)
+            run("restore-owned", journal)
+            assert same_picture(desktop, backup) and picture_settings(desktop) == (True, 0)
+            print("Native Windows wallpaper recovery: original picture, position, backup, independent choice and custom folder passed.")
         finally:
             desktop.close()
             hud.unlink(missing_ok=True)

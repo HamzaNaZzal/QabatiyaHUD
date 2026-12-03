@@ -38,11 +38,6 @@ jobs:
           python-version: '3.13'
       - shell: powershell
         run: .\tests\test_install_guest.ps1
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows-guest-preview
-          path: ${{ runner.temp }}/qabatiya-ci-single-monitor.png
-          if-no-files-found: ignore
   wallpaper-native:
     if: github.event_name != 'pull_request'
     runs-on: windows-2022
@@ -53,3 +48,21 @@ jobs:
           persist-credentials: false
       - name: Verify native wallpaper restoration on the disposable desktop
         run: python -B tests/test_wallpaper_guest.py
+  package-windows:
+    if: github.event_name != 'pull_request'
+    needs: [tests, install-smoke, wallpaper-native]
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build and verify the Windows ZIP and checksum
+        run: python -B scripts/package_windows.py --commit "${{ github.sha }}" --output dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qabatiya-windows-beta-assets
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+          if-no-files-found: error

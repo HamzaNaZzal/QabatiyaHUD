@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('en','ar')][string]$Language=$(if ((Get-UICulture).TwoLetterISOLanguageName -eq 'ar') {'ar'} else {'en'}),
       [switch]$NoStartup,[switch]$KeepWallpaper,[switch]$Offline,[switch]$InstallSkill,[switch]$NoLaunch,
-      [string]$DependencyDirectory)
+      [string]$DependencyDirectory,[switch]$ResetLayout)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'maintenance.ps1')
 . (Join-Path $PSScriptRoot 'dependency_setup.ps1')
@@ -34,12 +34,14 @@ try {
     $frost=Join-Path $bundle 'Plugins\FrostBehind.dll'
     $expected=(Read-Record $manifest).frost.sha256
     if (!$expected -or (Get-FileHash -LiteralPath $frost).Hash -ne $expected) { throw 'FrostBehind SHA-256 mismatch.' }
-    if (!$Offline -and !$KeepWallpaper) {
+    $existing=Read-Record $ownership
+    $prefs=Join-Path $skin '@Resources\State\preferences.json'
+    $previousPrefs=Read-Record $prefs
+    if (!$Offline -and !$KeepWallpaper -and !$previousPrefs.WallpaperFolder) {
         Say 'Verifying the wallpaper collection…' 'جارٍ التحقق من مجموعة الخلفيات…'
         & $python -B (Join-Path $repo 'wallpapers\fetch_wallpapers.py')
         if ($LASTEXITCODE) { throw 'Wallpaper verification failed. You can rerun setup to continue.' }
     }
-    $existing=Read-Record $ownership
     $recovery=Join-Path (Join-Path $homeData 'Recovery') ([guid]::NewGuid().ToString('N'))
     [void](New-Item -ItemType Directory -Force -Path $recovery)
     foreach ($module in 'backdrop.py','extras.py','wallpaper_rotation.py','wallpaper_recovery.py','preferences.py') {
@@ -54,7 +56,10 @@ try {
 
     $wasRunning=[bool](Get-Process Rainmeter -ErrorAction SilentlyContinue)
     $layoutIni=Join-Path $layout 'Rainmeter.ini'
-    $prefs=Join-Path $skin '@Resources\State\preferences.json'
+    $wallpaperState=Join-Path $skin '@Resources\State\wallpaper_state.json'
+    $displayFile=Join-Path $skin '@Resources\Display.inc'
+    $keepPositions=($existing -and !$ResetLayout -and (Test-Path -LiteralPath $displayFile -PathType Leaf))
+    $priorDisplay=if ($keepPositions) { Get-Content -LiteralPath $displayFile }
     $items=[ordered]@{}
     foreach($file in Get-ChildItem -LiteralPath $source -Recurse -File) {
         $relative=$file.FullName.Substring($source.Length+1)
@@ -62,6 +67,11 @@ try {
         $target=Join-Path $skin $relative
         if ($relative -match '^@Resources\\(Cache|State)\\' -and (Test-Path -LiteralPath $target)) { continue }
         $items[$target]=$file.FullName
+    }
+    $management=Join-Path $skin '@Resources\Tools'
+    foreach ($name in 'maintenance.ps1','display_layout.ps1','layout_runtime.ps1','app_common.ps1',
+            'settings_windows.ps1','tray_windows.ps1','diagnose_windows.ps1','update_check.ps1','version.txt') {
+        $items[(Join-Path $management $name)]=Join-Path $PSScriptRoot $name
     }
     if(!(Test-Path -LiteralPath $plugin)) { $items[$plugin]=$frost }
     else {
@@ -93,7 +103,7 @@ try {
     try {
         $snapshot=@(Take-Snapshot $targets $recovery)
         $record=@{Files=$snapshot; WasRunning=$wasRunning; WallpaperChanged=$rotate;
-            Wallpaper=$wallpaper; WallpaperModule=$wallpaperModule; Python=$python}
+            Wallpaper=$wallpaper; WallpaperModule=$wallpaperModule; WallpaperState=$wallpaperState; Python=$python}
         Write-Record $pending $record
     } catch {
         if ($wasRunning) { Start-HudProcess }
@@ -106,10 +116,10 @@ try {
 
     $runtime=Join-Path $skin '@Resources\Runtime.inc'
     Set-Content -LiteralPath $runtime -Value @('[Variables]',"PythonExe=$python") -Encoding Unicode
-    $previousPrefs=Read-Record $prefs
     $newPrefs=@{Language=$Language;WallpaperEnabled=$rotate;WallpaperSeconds=600;Scale=1.0;Method=0}
     if ($previousPrefs) {
-        foreach($key in 'WallpaperSeconds','Scale','Method') {
+        foreach($key in 'WallpaperSeconds','Scale','Method','WallpaperFolder','Appearance','GamingMode',
+                'BatterySaving','AutoLayout','PrayerNotifications','AdhanWav') {
             if ($previousPrefs.PSObject.Properties[$key]) { $newPrefs[$key]=$previousPrefs.$key }
         }
         if (!$previousPrefs.WallpaperEnabled) { $newPrefs.WallpaperEnabled=$false }
@@ -122,11 +132,16 @@ try {
     $layouts=Read-Ini (Join-Path $bundle 'Layouts\QabatiyaHUD_Dual\Rainmeter.ini')
     Set-Option $layouts Rainmeter SkinPath ($skinRoot.TrimEnd('\')+'\')
     $display=Set-StackLayout $layouts $screens ([System.Windows.Forms.SystemInformation]::VirtualScreen) $source ([double]$newPrefs.Scale)
-    Set-Content -LiteralPath (Join-Path $skin '@Resources\Display.inc') -Value $display -Encoding Unicode
+    if ($keepPositions) { $display=$priorDisplay }
+    Set-Content -LiteralPath $displayFile -Value $display -Encoding Unicode
     Write-Ini $layoutIni $layouts
     $current=Read-Ini $activeIni
     if (!$current.Contains('Rainmeter')) { Set-Option $current Rainmeter SkinPath ($skinRoot.TrimEnd('\')+'\') }
-    Replace-HudSections $current $layouts
+    if ($keepPositions) {
+        foreach ($name in $layouts.Keys) {
+            if ($name -like 'QabatiyaHUD\*' -and !$current.Contains($name)) { $current[$name]=$layouts[$name] }
+        }
+    } else { Replace-HudSections $current $layouts }
     Write-Ini $activeIni $current
     if ($addStartup) {
         $shortcut=$wsh.CreateShortcut($link)
@@ -153,7 +168,8 @@ try {
             $baseline[$entry.Target].Hash=(Get-FileHash -LiteralPath $entry.Target).Hash
         }
     }
-    $result=@{Files=@($baseline.Values); Python=$python; WallpaperModule=$wallpaperModule; Wallpaper=$wallpaper}
+    $result=@{Files=@($baseline.Values); Python=$python; WallpaperModule=$wallpaperModule;
+        Wallpaper=$wallpaper; WallpaperState=$wallpaperState}
     if ($existing -and $existing.Wallpaper -and (Read-Record $existing.Wallpaper).supported) {
         $result.Wallpaper=$existing.Wallpaper
     }

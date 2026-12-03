@@ -145,8 +145,9 @@ function Start-HudProcess {
         Start-Process -FilePath $rainmeter -WindowStyle Hidden
     }
 }
-function Invoke-Wallpaper([string]$Python,[string]$Module,[string]$Action,[string]$File) {
-    & $Python -B $Module $Action $File
+function Invoke-Wallpaper([string]$Python,[string]$Module,[string]$Action,[string]$File,[string]$State) {
+    if ($State) { & $Python -B $Module $Action $File $State }
+    else { & $Python -B $Module $Action $File }
     if ($LASTEXITCODE) { throw "Wallpaper $Action failed with exit code $LASTEXITCODE." }
 }
 function Undo-Pending($Record) {
@@ -154,7 +155,7 @@ function Undo-Pending($Record) {
     Stop-HudProcess
     $wallpaperFailure=$null
     if ($Record.WallpaperChanged) {
-        try { Invoke-Wallpaper $Record.Python $Record.WallpaperModule 'restore-owned' $Record.Wallpaper }
+        try { Invoke-Wallpaper $Record.Python $Record.WallpaperModule 'restore-owned' $Record.Wallpaper $Record.WallpaperState }
         catch { $wallpaperFailure=$_ }
     }
     foreach ($entry in $Record.Files) { Undo-File $entry }

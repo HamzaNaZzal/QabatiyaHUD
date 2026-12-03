@@ -1,5 +1,17 @@
 # Changelog · سجل التغييرات
 
+## v0.2.0-beta
+
+- Add a bilingual installation wizard, a system tray menu, and a read-only diagnostic tool. Keep the existing command-line installer for unattended setup.
+- Apply a layout on demand or react to monitor changes while the tray is open. Preserve manually positioned widgets across managed upgrades by default.
+- Add Windows light/dark appearance, local wallpaper folders, a selectable Adhan WAV, and optional tray prayer notices. Add settings import and export.
+- Save power with opt-in gaming mode and automatic reductions when running on battery. Keep prayer times and weather active. Build and verify release assets in GitHub Actions.
+
+- إضافة معالج تثبيت ثنائي اللغة وقائمة في شريط النظام وأداة تشخيص للقراءة فقط، مع الاحتفاظ بالتثبيت من الطرفية.
+- ترتيب الواجهات عند الطلب أو عند تغيّر الشاشات ما دام رمز شريط النظام مفتوحاً، والاحتفاظ بالمواضع اليدوية عند الترقية المُدارة افتراضياً.
+- إضافة المظهر الفاتح والداكن حسب ويندوز، ومجلدات خلفية محلية، وصوت أذان WAV، وتنبيهات صلاة اختيارية، واستيراد الإعدادات وتصديرها.
+- تخفيف استهلاك الطاقة في وضع الألعاب وعند التشغيل على البطارية مع استمرار مواقيت الصلاة والطقس، وبناء حزمة الإصدار والتحقق منها عبر GitHub Actions.
+
 ## v0.1.1-beta
 
 ### English

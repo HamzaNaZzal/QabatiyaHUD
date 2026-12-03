@@ -12,6 +12,9 @@ wallpapers/*.jpeg
 city-input-*.txt
 windows/Skins/QabatiyaHUD/@Resources/Cache/Locations/
 wallpaper_state.json
+prayer-alert.json
+prayer-audio.json
+prayer-notified.json
 preferences.json
 city-input-*.ini
 dist/

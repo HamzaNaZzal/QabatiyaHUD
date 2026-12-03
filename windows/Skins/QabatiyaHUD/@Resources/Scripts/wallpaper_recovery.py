@@ -21,8 +21,17 @@ def background_type():
         return None
 
 
+def owned_picture(desktop, paths, journal):
+    if journal and journal.is_file():
+        data = json.loads(journal.read_text(encoding="utf-8"))
+        recorded = [data.get(key) for key in ("path", "pending") if data.get(key)]
+        if recorded:
+            return any(same_picture(desktop, Path(path)) for path in recorded)
+    return all(path and Path(path).parent.resolve() == WALLPAPERS.resolve() for path in paths)
+
+
 def main():
-    action, output = sys.argv[1:]
+    action, output, *journal = sys.argv[1:]
     output = Path(output)
     if action == "capture" and not ct.windll.user32.GetSystemMetrics(80):
         output.write_text('{"supported":false}', encoding="utf-8")
@@ -48,9 +57,9 @@ def main():
                                          "backup": str(backup), "position": position}), encoding="utf-8")
         elif action == "restore-owned":
             saved = json.loads(output.read_text(encoding="utf-8"))
-            if not saved["supported"] or not mode or background_type() not in (None, 0) or not paths or not all(
-                path and Path(path).parent.resolve() == WALLPAPERS.resolve() for path in paths
-            ):
+            state = Path(journal[0]) if journal else None
+            if (not saved["supported"] or not mode or background_type() not in (None, 0)
+                    or not paths or not owned_picture(desktop, paths, state)):
                 return
             target = Path(saved["path"])
             if not target.is_file():

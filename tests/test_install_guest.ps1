@@ -23,18 +23,30 @@ if (!$before) {
 }
 & powershell.exe -NoProfile -File $installer -Language en -Offline -NoLaunch -DependencyDirectory $dependencies
 if($LASTEXITCODE){throw 'Installation failed.'}
+foreach ($lang in 'en','ar') {
+    foreach ($ui in 'install_wizard.ps1','settings_windows.ps1','tray_windows.ps1') {
+        & powershell.exe -NoProfile -File (Join-Path $repo "windows\$ui") -Language $lang -CheckUi
+        if ($LASTEXITCODE) { throw "UI construction failed: $ui ($lang)" }
+    }
+}
+$diagnostics=& powershell.exe -NoProfile -File (Join-Path $repo 'windows\diagnose_windows.ps1') -Language en -Text
+if ($LASTEXITCODE -or !($diagnostics -join '')) { throw 'Diagnostics output was empty.' }
 $installed=Join-Path $skin '@Resources\State\live_data.inc'
 if(!(Select-String -LiteralPath $installed -Pattern '^PrayerSource=(Aladhan|Solar)$' -Quiet)){throw 'Offline data was not generated.'}
-$preview=Join-Path $env:RUNNER_TEMP 'qabatiya-ci-single-monitor.png'
-& python -B (Join-Path $PSScriptRoot 'capture_ci.py') (Join-Path $env:ProgramFiles 'Rainmeter\Rainmeter.exe') $skin $preview
-if ($LASTEXITCODE) { Write-Warning 'The hosted desktop capture did not complete.' }
+& python -B (Join-Path $PSScriptRoot 'capture_ci.py') (Join-Path $env:ProgramFiles 'Rainmeter\Rainmeter.exe') $skin (Join-Path $repo 'windows')
+if ($LASTEXITCODE) { throw 'The hosted live layout check did not complete.' }
 $ini=Join-Path $env:APPDATA 'Rainmeter\Rainmeter.ini'
 $sentinel=Join-Path (Split-Path -Parent $skin) 'Sentinel\original.txt'
 [void](New-Item -ItemType Directory -Force -Path (Split-Path -Parent $sentinel))
 Set-Content -LiteralPath $sentinel 'unrelated user file'
 Add-Content -LiteralPath $ini -Value @('','[Sentinel\Other]','Active=0') -Encoding Unicode
+$clock='[QabatiyaHUD\Monitor1\ClockWeather]'
+$text=[IO.File]::ReadAllText($ini)
+$text=$text -replace ('(?m)('+[regex]::Escape($clock)+'\r?\n(?:(?!\[)[^\r\n]*\r?\n)*?WindowX=)[^\r\n]+'),'1126@0'
+[IO.File]::WriteAllText($ini,$text,[Text.Encoding]::Unicode)
 & powershell.exe -NoProfile -File $installer -Language ar -Offline -NoLaunch
 if($LASTEXITCODE){throw 'Reinstallation failed.'}
+if (!(Select-String -LiteralPath $ini -SimpleMatch 'WindowX=126@0' -Quiet)) { throw 'Reinstall changed a user widget position.' }
 $link=Join-Path ([Environment]::GetFolderPath('Startup')) 'QabatiyaHUD.lnk'
 if(!(Test-Path -LiteralPath $link -PathType Leaf)){throw 'Managed startup shortcut missing.'}
 if(!(Select-String -LiteralPath $ini -SimpleMatch '[Sentinel\Other]' -Quiet)){throw 'Unrelated config section disappeared.'}

@@ -1,5 +1,9 @@
 # QabatiyaHUD beta development report
 
+## What the virtual desktop test established
+
+The visible HUD was launched on a disposable GitHub-hosted Windows runner. Rainmeter was absent before setup, and setup installed it from a SHA-256-verified dependency installer. Python was already present on that runner. A separate Windows Sandbox attempt reached the Python installer while the guest's script policy blocked the PowerShell setup, and no Python setup completion was recorded. Automatic installation starting with both dependencies absent remains unverified.
+
 ## v0.1.1-beta verification
 
 - Downloaded the ZIP and checksum from the public [GitHub prerelease](https://github.com/HamzaNaZzal/QabatiyaHUD/releases/tag/v0.1.0-beta). GitHub reports `prerelease=true` and `draft=false`. The ZIP passed its integrity check and matched the published and GitHub-recorded SHA-256 `d0c444132cccbf354fdba3543b2dca6930b0ad0857537771ef3c15207f6bf114`. Its 92 files match tag `c11d1c0` for the packaging scope, with 33 text files differing only in line endings. Setup, removal and settings launchers, helpers, dependency and wallpaper manifests, layouts, widget resources, fonts, the verified plugin, licenses, and both guides were present.

@@ -33,6 +33,23 @@ try {
 
     $bundle=Join-Path $here 'windows\RainmeterData\Layouts\QabatiyaHUD_Dual\Rainmeter.ini'
     $pack=Join-Path $here 'windows\Skins\QabatiyaHUD'
+    . (Join-Path $here 'windows\layout_runtime.ps1')
+    $m1='QabatiyaHUD\Monitor1\TopPill'
+    $m2='QabatiyaHUD\Monitor2\TopPill'
+    $installedConfigs=[ordered]@{}
+    $installedConfigs[$m1]=@('Active=1')
+    $planned=[ordered]@{}
+    $planned[$m1]=@('Active=1','WindowX=44@0','WindowY=18@0')
+    $planned[$m2]=@('Active=1','WindowX=1200@0','WindowY=18@0')
+    $bangs=(Get-HudLayoutCommands $planned $installedConfigs) -join ''
+    if ($bangs -notmatch '!SetWindowPosition "44@0" "18@0"' -or $bangs -notmatch '!ActivateConfig ".+Monitor2.+TopPill" "TopPill.ini"') {
+        throw 'Monitor-add layout commands were incomplete.'
+    }
+    $installedConfigs[$m2]=@('Active=1')
+    $planned[$m2]=@('Active=0')
+    if (((Get-HudLayoutCommands $planned $installedConfigs) -join '') -notmatch 'DeactivateConfig "QabatiyaHUD\\Monitor2\\TopPill"') {
+        throw 'Monitor removal did not deactivate the second slot.'
+    }
     Add-Type -AssemblyName System.Drawing
     foreach ($dimension in @(@(1280,720),@(1920,1080),@(2560,1440))) {
         foreach ($count in 1,2) {

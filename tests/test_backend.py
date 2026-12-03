@@ -17,7 +17,7 @@ sys.path.insert(0, str(RESOURCES / "Scripts"))
 import update_hud as hud
 import extras
 import location
-from preferences import read_preferences
+from preferences import read_preferences, normalize
 from wallpaper_rotation import rotate
 from backdrop import grid
 
@@ -109,6 +109,55 @@ class HudTests(unittest.TestCase):
                 self.assertEqual(rotate(self.resources, hud.load_json, hud.save_cache, hud.write_state,
                                         advance=True, interval=1200).name, "b.jpg")
                 set_picture.assert_called_once_with(desktop.return_value, self.resources / "b.jpg")
+
+    def test_custom_wallpaper_ownership_excludes_unselected_files_in_same_folder(self):
+        import wallpaper_recovery as recovery
+        import wallpaper_rotation as rotation
+        folder = self.resources / "صور مخصصة"
+        folder.mkdir()
+        for name in ("a.jpg", "b.jpg"):
+            (folder / name).touch()
+        desktop = unittest.mock.Mock()
+        desktop.monitors = []
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(rotation, "Wallpaper", return_value=desktop))
+            apply = stack.enter_context(patch.object(rotation, "apply_picture"))
+            chosen = rotate(self.resources, hud.load_json, hud.save_cache, hud.write_state, folder=str(folder))
+        apply.assert_called_once_with(desktop, folder / "a.jpg")
+        self.assertEqual(chosen, folder / "a.jpg")
+        journal = self.resources / "State/wallpaper_state.json"
+        desktop.monitors = [(None, str(chosen))]
+        self.assertTrue(recovery.owned_picture(desktop, [str(chosen)], journal))
+        desktop.monitors = [(None, str(folder / "b.jpg"))]
+        self.assertFalse(recovery.owned_picture(desktop, [str(folder / "b.jpg")], journal))
+
+    def test_alert_deduplicates_and_plays_local_wav_once(self):
+        from prayer_alerts import queue_alert, play_alert
+        journal = self.resources / "State/prayer-alert.json"
+        wav = self.resources / "الأذان.wav"
+        wav.touch()
+        names = {"Fajr": "الفجر"}
+        prefs = normalize({"AdhanWav": str(wav)}, strict=True)
+        with patch("prayer_alerts.winsound.PlaySound") as sound:
+            queue_alert(200, [{"FajrEpoch": 200}], names, "zone", hud.load_json, hud.save_cache, journal)
+            queue_alert(210, [{"FajrEpoch": 200}], names, "zone", hud.load_json, hud.save_cache, journal)
+            play_alert(self.resources, prefs, hud.load_json, hud.save_cache, 210)
+            play_alert(self.resources, prefs, hud.load_json, hud.save_cache, 220)
+            self.assertEqual(sound.call_count, 1)
+        self.assertEqual(hud.load_json(journal)["id"], "zone:Fajr:200")
+
+    def test_preferences_transfer_and_modes(self):
+        from desktop_modes import low_activity
+        saved = normalize({"Appearance": "auto", "BatterySaving": True}, strict=True)
+        self.assertEqual(saved["Scale"], 1.0)
+        self.assertFalse(low_activity(saved, lambda: False))
+        self.assertTrue(low_activity(saved, lambda: True))
+        self.assertTrue(low_activity(normalize({"GamingMode": True}), lambda: False))
+        self.assertEqual(hud.glass_colors(145, appearance="light")["White"], "22,26,34,250")
+        self.assertEqual(hud.glass_colors(145)["White"], "255,255,255,250")
+        for bad in ({"WallpaperFolder": "relative"}, {"AdhanWav": "c:/test.mp3"}, {"GamingMode": 1}, {"bad": 0}):
+            with self.assertRaises(ValueError):
+                normalize(bad, strict=True)
 
     def test_year_image_and_settings_bounds(self):
         image = self.resources / "year.png"

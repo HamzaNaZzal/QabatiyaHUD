@@ -297,19 +297,23 @@ class Wallpaper:
         return self.fallback.get(zone, 104)
 
 
-def run_sampler(resources, write, load_json, save_cache, palette, once=False):
+def run_sampler(resources, write, load_json, save_cache, palette, options, once=False):
     resources = Path(resources)
     target = resources / "State" / "live_glass.inc"
     desktop = Desktop(resources.parent)
     wallpaper = Wallpaper(resources, load_json, save_cache)
     previous, blends, last, refresh_at = {}, {}, "", 0.0
+    option_at, limited, appearance = 0.0, False, "glass"
     try:
         while True:
             start = time.monotonic()
-            if start >= refresh_at:
+            if start >= option_at:
+                limited, appearance = options()
+                option_at = start + 8
+            if not limited and start >= refresh_at:
                 wallpaper.refresh()
                 refresh_at = start + 4
-            samples = desktop.sample(wallpaper)
+            samples = {} if limited and not once else desktop.sample(wallpaper)
             previous = {k: previous[k] for k in samples.keys() & previous.keys()}
             blends = {k: blends[k] for k in samples.keys() & blends.keys()}
             lines = ["[Variables]"]
@@ -321,7 +325,7 @@ def run_sampler(resources, write, load_json, save_cache, palette, once=False):
                 if abs(blend-desired) < .04:
                     blend = desired
                 blends[key] = blend
-                colors = palette(estimate, blend)
+                colors = palette(estimate, blend, appearance)
                 colors.update(Luminance=estimate, AppSamples=apps)
                 lines.extend(f"{key}{item}={value}" for item, value in colors.items())
             output = "\n".join(lines) + "\n"
@@ -338,6 +342,6 @@ def run_sampler(resources, write, load_json, save_cache, palette, once=False):
             if once:
                 print(f"Glass: {len(samples)} widget(s), {sum(apps for _, apps in samples.values())} desktop app points")
                 return
-            time.sleep(max(.1, 1.5 - (time.monotonic() - start)))
+            time.sleep(max(.1, (8 if limited else 1.5) - (time.monotonic() - start)))
     finally:
         wallpaper.close()

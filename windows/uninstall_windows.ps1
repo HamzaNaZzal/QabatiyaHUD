@@ -19,7 +19,7 @@ try {
     Stop-HudProcess
     try {
         if ($record.Wallpaper) {
-            try { Invoke-Wallpaper $record.Python $record.WallpaperModule restore-owned $record.Wallpaper }
+            try { Invoke-Wallpaper $record.Python $record.WallpaperModule restore-owned $record.Wallpaper $record.WallpaperState }
             catch {
                 Say 'Wallpaper recovery failed. Fix the issue in the log and retry uninstall.' 'تعذّرت استعادة الخلفية. عالج المشكلة المذكورة في السجل ثم أعد محاولة الإزالة.'
                 throw

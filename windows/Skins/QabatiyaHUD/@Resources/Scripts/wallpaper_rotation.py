@@ -72,20 +72,23 @@ def apply_picture(desktop, target):
         raise OSError("Windows did not confirm a shared Fill picture on all displays.")
 
 
-def rotate(resources, load_json, save_cache, write_state, advance=False, interval=INTERVAL):
-    if not WALLPAPERS.is_dir():
+def rotate(resources, load_json, save_cache, write_state, advance=False, interval=INTERVAL, folder=""):
+    collection = Path(folder).resolve() if folder else WALLPAPERS
+    if not collection.is_dir():
         if advance:
             raise OSError("The wallpaper folder is missing.")
         return None
     path = Path(resources) / "State" / "wallpaper_state.json"
     state = load_json(path)
-    active = WALLPAPERS / Path(str(state.get("image", ""))).name
-    age = time.time() - state.get("applied_at", 0)
-    if (not advance and state.get("interval_seconds") == interval
+    active = collection / Path(str(state.get("image", ""))).name
+    same_folder = state.get("folder") == str(collection) or (not folder and "folder" not in state)
+    applied = state.get("applied_at", 0)
+    age = time.time() - applied if type(applied) in (int, float) else -1
+    if (not advance and same_folder and not state.get("pending") and state.get("interval_seconds") == interval
             and active.is_file() and 0 <= age < interval):
         return active
 
-    images = sorted((image for image in WALLPAPERS.iterdir()
+    images = sorted((image for image in collection.iterdir()
                      if image.is_file() and image.suffix.lower() in (".jpg", ".jpeg", ".png", ".bmp")),
                     key=lambda image: image.name.casefold())
     if not images:
@@ -95,14 +98,17 @@ def rotate(resources, load_json, save_cache, write_state, advance=False, interva
     desktop = Wallpaper(Path(resources), load_json, save_cache)
     try:
         previous = active.name.casefold()
-        if not active.is_file():
+        if not same_folder or not active.is_file():
             desktop.refresh()
             current = next((name for rect, name in desktop.monitors if contains(rect, 0, 0)), "")
             previous = Path(current).name.casefold()
         index = next((i for i, image in enumerate(images) if image.name.casefold() == previous), -1)
         target = images[(index + 1) % len(images)]
+        state["pending"] = str(target.resolve())
+        write_state(path, json.dumps(state, indent=2) + "\n", "utf-8")
         apply_picture(desktop, target)
-        record = {"image": target.name, "applied_at": int(time.time()), "interval_seconds": interval}
+        record = {"image": target.name, "path": str(target.resolve()), "folder": str(collection),
+                  "applied_at": int(time.time()), "interval_seconds": interval}
         write_state(path, json.dumps(record, indent=2) + "\n", "utf-8")
         return target
     finally:
