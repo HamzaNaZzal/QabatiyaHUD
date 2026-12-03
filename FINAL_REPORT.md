@@ -29,55 +29,56 @@
 | Setup simulations | PowerShell verification passed for journal replacement, file recovery, ownership guards, Unicode path fixtures, script parsing, and six display cases including negative virtual coordinates. These are simulated cases. |
 | Live provider probes | Aladhan returned a 31-day month, Open-Meteo returned five forecast rows and resolved London, TheSportsDB returned three fixtures for the checked date, and Yahoo Finance returned a gold quote. These are point-in-time checks. |
 | Download verification | Official Python and Rainmeter dependency packages matched pinned SHA-256. The wallpaper manifest contains 85 distinct files with SHA-256 values. |
-| Preview | Visually verified the existing 1920×1028 primary-display capture. It contains the real HUD, with no open app or taskbar visible. New single-screen and dual-screen captures and a GIF were not obtained. |
-| Windows CI | Windows test matrix and a disposable-runner install/reinstall/rollback/uninstall job added. See the repository Actions tab for the status of the published revision. |
+| Preview | Visually verified the existing 1920×1028 primary-display capture. It contains the real HUD, with no open app or taskbar visible. The hosted probe detected eight Rainmeter HUD windows on a 1024×768 virtual primary display. The capture guard withheld the screenshot because other windows intersected the crop. New single-screen and dual-screen captures and a GIF were not obtained. |
+| Windows CI | All five jobs passed on [the tested revision](https://github.com/HamzaNaZzal/QabatiyaHUD/actions/runs/47161140234). Python 3.9 and 3.13 passed on both Windows Server runner images. The install runner had Python preinstalled and Rainmeter absent. With Rainmeter's verified installer staged for the offline run, setup installed it, launched the HUD, reinstalled with Arabic selected, recovered from an injected updater failure, and uninstalled while preserving unrelated settings, a sentinel file, and the Rainmeter application. Setup ran from a source path containing an Arabic character and a space. |
 
 ## Performance
 
-A read-only sample of the existing, unchanged host Rainmeter process measured 63.1 MiB working set and 0.016 CPU seconds over three seconds. It excludes the sampler subprocess. The revised sampler requests up to 12 grid points rather than 16, with a nominal 1.5-second cycle instead of 1.25 seconds. That reduces nominal point requests per widget from 12.8 to 8 per second before visibility short-circuits. API caches and independent refresh intervals are retained. End-to-end after measurements for CPU, RAM, disk and network are unavailable because the updated guest HUD did not launch.
+A read-only sample of the existing, unchanged host Rainmeter process measured 63.1 MiB working set and 0.016 CPU seconds over three seconds. It excludes the sampler subprocess. The revised sampler requests up to 12 grid points rather than 16, with a nominal 1.5-second cycle instead of 1.25 seconds. That reduces nominal point requests per widget from 12.8 to 8 per second before visibility short-circuits. API caches and independent refresh intervals are retained. No comparable before-and-after runtime benchmark was obtained for CPU, RAM, disk, or network. The end-to-end HUD window probe ran on a different Windows image and virtual desktop from the host baseline.
 
 ## Remaining checks and release readiness
 
-Keep this version a beta. Confirm first launch, reinstall, rollback, uninstall, wallpaper restoration, and log behavior in a clean permitted Windows Sandbox. Verify the actual Arabic-account Rainmeter path, real DPI changes, physical dual monitors, and Windows 10. One single-monitor and two-monitor configuration were modeled at three primary resolutions, which does not prove physical display behavior. Test interactions against the running HUD before collecting new screenshots or a GIF. Local runtime and recovery logs can contain profile paths and should not be published without review.
+Keep this version a beta. Confirm clean consumer Windows setup starting without either dependency and exercise the installer and uninstaller in a permitted Sandbox. Verify wallpaper restoration, the Rainmeter profile under an Arabic Windows account, actual DPI changes, physical dual monitors, and Windows 10. Six modeled display cases and one 1024×768 virtual desktop were exercised. Verify city entry, live text and fonts, manual wallpaper changes, and optional widget rendering on an interactive desktop before collecting new screenshots or a GIF. Local runtime and recovery logs can contain profile paths. Review them before sharing.
 
-The beta ZIP includes the launchers, portable settings, fonts, plugin, manifests, and documentation. It does not require Git on the destination PC. No stable release was published.
+The beta ZIP includes the launchers, portable settings, fonts, plugin, manifests, and documentation. It does not require Git on the destination PC. The ZIP and checksum are intended for the GitHub beta prerelease. No stable release is planned from this verification round.
 
 ## Files changed
 
-- .github/ISSUE_TEMPLATE/bug.md
-- .github/ISSUE_TEMPLATE/feature.md
-- .github/workflows/windows.yml
-- .gitignore
-- CHANGELOG.md
-- CONTRIBUTING.md
-- FINAL_REPORT.md
-- README.ar.md
-- README.md
-- RELEASE.md
-- Restore-Windows.cmd
-- SECURITY.md
-- Settings-Windows.cmd
-- Uninstall-Windows.cmd
-- tests/sandbox_native.py
-- tests/test_backend.py
-- tests/test_install_guest.ps1
-- tests/test_setup.ps1
-- windows/Skins/QabatiyaHUD/@Resources/Cache/glass_cache.json
-- windows/Skins/QabatiyaHUD/@Resources/Scripts/backdrop.py
-- windows/Skins/QabatiyaHUD/@Resources/Scripts/city_picker.lua
-- windows/Skins/QabatiyaHUD/@Resources/Scripts/extras.py
-- windows/Skins/QabatiyaHUD/@Resources/Scripts/live_hud.lua
-- windows/Skins/QabatiyaHUD/@Resources/Scripts/preferences.py
-- windows/Skins/QabatiyaHUD/@Resources/Scripts/update_hud.py
-- windows/Skins/QabatiyaHUD/@Resources/Scripts/wallpaper_recovery.py
-- windows/Skins/QabatiyaHUD/@Resources/Scripts/wallpaper_rotation.py
-- windows/Skins/QabatiyaHUD/@Resources/State/YearDots-365-337.png
-- windows/Skins/QabatiyaHUD/@Resources/Styles.inc
-- windows/Skins/QabatiyaHUD/@Resources/Widgets/CityPicker.inc
-- windows/dependencies.json
-- windows/dependency_setup.ps1
-- windows/display_layout.ps1
-- windows/maintenance.ps1
-- windows/restore_windows.ps1
-- windows/settings_windows.ps1
-- windows/uninstall_windows.ps1
+- Added `.github/ISSUE_TEMPLATE/bug.md`
+- Added `.github/ISSUE_TEMPLATE/feature.md`
+- Added `.github/workflows/windows.yml`
+- Updated `.gitignore`
+- Added `CHANGELOG.md`
+- Added `CONTRIBUTING.md`
+- Added `FINAL_REPORT.md`
+- Added `README.ar.md`
+- Updated `README.md`
+- Added `RELEASE.md`
+- Updated `Restore-Windows.cmd`
+- Added `SECURITY.md`
+- Added `Settings-Windows.cmd`
+- Added `Uninstall-Windows.cmd`
+- Added `tests/capture_ci.py`
+- Added `tests/sandbox_native.py`
+- Added `tests/test_backend.py`
+- Added `tests/test_install_guest.ps1`
+- Added `tests/test_setup.ps1`
+- Removed `windows/Skins/QabatiyaHUD/@Resources/Cache/glass_cache.json`
+- Updated `windows/Skins/QabatiyaHUD/@Resources/Scripts/backdrop.py`
+- Updated `windows/Skins/QabatiyaHUD/@Resources/Scripts/city_picker.lua`
+- Updated `windows/Skins/QabatiyaHUD/@Resources/Scripts/extras.py`
+- Updated `windows/Skins/QabatiyaHUD/@Resources/Scripts/live_hud.lua`
+- Added `windows/Skins/QabatiyaHUD/@Resources/Scripts/preferences.py`
+- Updated `windows/Skins/QabatiyaHUD/@Resources/Scripts/update_hud.py`
+- Added `windows/Skins/QabatiyaHUD/@Resources/Scripts/wallpaper_recovery.py`
+- Updated `windows/Skins/QabatiyaHUD/@Resources/Scripts/wallpaper_rotation.py`
+- Removed `windows/Skins/QabatiyaHUD/@Resources/State/YearDots-365-337.png`
+- Updated `windows/Skins/QabatiyaHUD/@Resources/Styles.inc`
+- Updated `windows/Skins/QabatiyaHUD/@Resources/Widgets/CityPicker.inc`
+- Added `windows/dependencies.json`
+- Added `windows/dependency_setup.ps1`
+- Added `windows/display_layout.ps1`
+- Added `windows/maintenance.ps1`
+- Updated `windows/restore_windows.ps1`
+- Added `windows/settings_windows.ps1`
+- Added `windows/uninstall_windows.ps1`
