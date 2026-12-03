@@ -33,6 +33,7 @@ and `git var GIT_COMMITTER_IDENT` before you publish.
 
 ## Develop on Zorin OS
 
-See [the Linux guide](linux/README.md) and [the Arabic guide](linux/README.ar.md)
+See [the Linux guide](https://github.com/HamzaNazzal/QabatiyaHUD/blob/zorin-development/linux/README.md) and
+[the Arabic guide](https://github.com/HamzaNazzal/QabatiyaHUD/blob/zorin-development/linux/README.ar.md)
 for dependencies, native testing, packaging and desktop-specific controls.
 Windows Rainmeter integration continues to use its own workflow.
