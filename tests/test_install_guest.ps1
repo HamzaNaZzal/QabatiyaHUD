@@ -1,0 +1,42 @@
+# Integration test for the dedicated GitHub Actions Windows runner.
+$ErrorActionPreference='Stop'
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or !$env:RUNNER_TEMP) {
+    throw 'Use only a disposable GitHub-hosted Windows runner.'
+}
+$repo=Split-Path -Parent $PSScriptRoot
+$installer=Join-Path $repo 'windows\restore_windows.ps1'
+$uninstaller=Join-Path $repo 'windows\uninstall_windows.ps1'
+$skin=Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Rainmeter\Skins\QabatiyaHUD'
+$before=Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'Rainmeter\Rainmeter.exe')
+& powershell.exe -NoProfile -File $installer -Language en -Offline -NoLaunch
+if($LASTEXITCODE){throw 'Installation failed.'}
+$installed=Join-Path $skin '@Resources\State\live_data.inc'
+if(!(Select-String -LiteralPath $installed -Pattern '^PrayerSource=(Aladhan|Solar)$' -Quiet)){throw 'Offline data was not generated.'}
+$ini=Join-Path $env:APPDATA 'Rainmeter\Rainmeter.ini'
+$sentinel=Join-Path (Split-Path -Parent $skin) 'Sentinel\original.txt'
+[void](New-Item -ItemType Directory -Force -Path (Split-Path -Parent $sentinel))
+Set-Content -LiteralPath $sentinel 'unrelated user file'
+Add-Content -LiteralPath $ini -Value @('','[Sentinel\Other]','Active=0') -Encoding Unicode
+& powershell.exe -NoProfile -File $installer -Language ar -Offline -NoLaunch
+if($LASTEXITCODE){throw 'Reinstallation failed.'}
+$link=Join-Path ([Environment]::GetFolderPath('Startup')) 'QabatiyaHUD.lnk'
+if(!(Test-Path -LiteralPath $link -PathType Leaf)){throw 'Managed startup shortcut missing.'}
+if(!(Select-String -LiteralPath $ini -SimpleMatch '[Sentinel\Other]' -Quiet)){throw 'Unrelated config section disappeared.'}
+$source=Join-Path $repo 'windows\Skins\QabatiyaHUD\@Resources\Scripts\update_hud.py'
+$original=[IO.File]::ReadAllBytes($source)
+try {
+    Set-Content -LiteralPath $source 'raise SystemExit(27)' -Encoding ascii
+    & powershell.exe -NoProfile -File $installer -Offline -NoLaunch
+    if($LASTEXITCODE -ne 1){throw 'Injected update failure did not trigger rollback.'}
+} finally { [IO.File]::WriteAllBytes($source,$original) }
+if(!(Select-String -LiteralPath (Join-Path $skin '@Resources\Scripts\update_hud.py') -SimpleMatch 'def cli():' -Quiet)){
+    throw 'Rollback did not restore the prior updater.'
+}
+& powershell.exe -NoProfile -File $uninstaller -Language ar
+if($LASTEXITCODE -or !(Test-Path -LiteralPath $sentinel) -or (Test-Path -LiteralPath $link) -or
+   !(Select-String -LiteralPath $ini -SimpleMatch '[Sentinel\Other]' -Quiet) -or
+   (Select-String -LiteralPath $ini -Pattern '^\[QabatiyaHUD\\' -Quiet)){
+    throw 'Removal did not preserve unrelated files, or left active HUD settings.'
+}
+if(!(Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'Rainmeter\Rainmeter.exe'))){throw 'Shared Rainmeter dependency was removed.'}
+"Disposable Windows runner: install, reinstall, rollback and uninstall passed. Rainmeter was present before setup: $before"

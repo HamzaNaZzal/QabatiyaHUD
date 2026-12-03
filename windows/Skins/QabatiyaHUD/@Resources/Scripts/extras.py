@@ -39,7 +39,10 @@ def text(value):
 
 def settings(resources):
     path = resources / "Variables.inc"
-    return dict(re.findall(r"(?m)^(VerseMode|MatchTeams|SportsDBKey)=(.*)$", path.read_text("utf-16")))
+    try:
+        return dict(re.findall(r"(?m)^(VerseMode|MatchTeams|SportsDBKey)=(.*)$", path.read_text("utf-16")))
+    except (OSError, UnicodeError):
+        return {}
 
 
 def fixture_feed(now, options, fetch):

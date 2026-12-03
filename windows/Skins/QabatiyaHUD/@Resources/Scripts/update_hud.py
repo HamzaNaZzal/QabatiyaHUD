@@ -1,7 +1,9 @@
 """Refresh QabatiyaHUD's atomic snapshot and persistent API caches."""
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 import json
 import math
+import re
 import os
 import sys
 import subprocess
@@ -15,6 +17,7 @@ from location import DEFAULT, PRESETS, location_json, read_location, resolve_cit
 from extras import extras_snapshot, wallpaper_sample
 from backdrop import run_sampler
 from wallpaper_rotation import rotate
+from preferences import read_preferences
 
 RESOURCES = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(RESOURCES, "Cache")
@@ -56,7 +59,8 @@ def display_time(value):
 def load_json(path):
     try:
         with open(path, encoding="utf-8") as source:
-            return json.load(source)
+            value = json.load(source)
+            return value if isinstance(value, dict) else {}
     except (FileNotFoundError, ValueError):
         return {}
 
@@ -86,7 +90,10 @@ def save_cache(path, value):
 def request_json(url):
     request = Request(url, headers={"User-Agent": "QabatiyaHUD/1.0", "Accept": "application/json"})
     with urlopen(request, timeout=5) as response:
-        return json.load(response)
+        payload = response.read(2_000_001)
+        if len(payload) > 2_000_000:
+            raise ValueError("Unexpectedly large data response")
+        return json.loads(payload)
 
 
 def minutes(value):
@@ -232,6 +239,8 @@ def civil_start(index):
 
 
 def calendar_start(index, table):
+    if not isinstance(table.get("firstYear"), int) or not isinstance(table.get("starts"), list):
+        return civil_start(index)
     first = (table["firstYear"] - 1) * 12
     position = index - first
     if 0 <= position < len(table["starts"]):
@@ -420,8 +429,13 @@ def glass_colors(luminance, blend=None):
 
 
 def main(location, force=False, next_wallpaper=False):
+    preferences = read_preferences(RESOURCES)
+    effective = replace(location, Method=preferences["Method"]) if preferences["Method"] else location
     try:
-        picture = rotate(RESOURCES, load_json, save_cache, write_state, advance=next_wallpaper)
+        if next_wallpaper and not preferences["WallpaperEnabled"]:
+            raise OSError("Wallpaper integration is disabled in settings.")
+        picture = (rotate(RESOURCES, load_json, save_cache, write_state, advance=next_wallpaper,
+                          interval=preferences["WallpaperSeconds"]) if preferences["WallpaperEnabled"] else None)
     except (OSError, ValueError) as error:
         if next_wallpaper:
             raise
@@ -429,10 +443,10 @@ def main(location, force=False, next_wallpaper=False):
         picture = None
     now = datetime.now(zone_for(location, CALENDAR))
     timestamp = int(now.timestamp())
-    rows = refresh_prayers(now.date(), timestamp, location, force=force)
+    rows = refresh_prayers(now.date(), timestamp, effective, force=force)
     weather = refresh_weather(timestamp, location, force=force)
-    table = load_json(os.path.join(RESOURCES, "Calendar", "umm_al_qura.json"))
-    values = snapshot(now, rows, weather, table, location)
+    table = load_json(CALENDAR / "umm_al_qura.json")
+    values = snapshot(now, rows, weather, table, effective)
     zones = wallpaper_sample(Path(RESOURCES), load_json, save_cache, picture=picture)
     for zone in ("Left", "Center", "Right"):
         values.update({zone + key: value for key, value in glass_colors(zones.get(zone, 104)).items()})
@@ -444,6 +458,11 @@ def main(location, force=False, next_wallpaper=False):
     if force or not LOCATION.exists():
         write_state(LOCATION, location_json(location), "utf-8")
     write_state(STATE, output, "utf-16")
+    for monitor in (1, 2):
+        for role in ("ClockWeather", "PrayerGrid"):
+            request = LOCATION.with_name(f"city-input-Monitor{monitor}{role}.ini")
+            if not request.is_file():
+                write_state(request, "[Request]\n", "utf-16")
     print(f'Prayer={values["PrayerSource"]} WeatherFresh={values["WeatherFresh"]} '
           f'MonthlyDays={len(rows)} Date={now.date()}')
 
@@ -484,8 +503,13 @@ def cli():
     try:
         location = None
         if args.set_city_file is not None:
-            query = args.set_city_file.read_text(encoding="utf-8")
-            args.set_city_file.unlink(missing_ok=True)
+            query = args.set_city_file.read_text(encoding="utf-16")
+            write_state(args.set_city_file, "[Request]\n", "utf-16")
+            kind = re.search(r"(?m)^Preset=([01])$", query)
+            value = re.search(r"(?m)^Query=([^\r\n]+)$", query)
+            if not kind or not value:
+                raise ValueError("Invalid city request.")
+            query = ("preset\n" if kind[1] == "1" else "") + value[1]
             if query.startswith("preset\n"):
                 location = PRESETS[query.split("\n", 1)[1]]
             else:
@@ -509,6 +533,9 @@ def cli():
             else:
                 message = str(error) if isinstance(error, ValueError) else "تعذّر تغيير المدينة. تحقق من الاتصال وحاول مجدداً."
             title = "تغيير الخلفية" if args.next_wallpaper else "تغيير المدينة"
+            if read_preferences(RESOURCES)["Language"] == "en":
+                title = "Wallpaper" if args.next_wallpaper else "City"
+                message = "The wallpaper could not be changed." if args.next_wallpaper else "The city could not be changed. Check the name and connection."
             ctypes.windll.user32.MessageBoxW(None, message, title, 0x30 | 0x10000)
         print(str(error), file=sys.stderr)
         raise SystemExit(1)

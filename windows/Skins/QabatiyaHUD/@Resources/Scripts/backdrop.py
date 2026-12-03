@@ -21,7 +21,7 @@ def contains(rect, x, y):
 def grid(rect):
     w, h = rect.right - rect.left, rect.bottom - rect.top
     return [(rect.left + int(w*x), rect.top + int(h*y))
-            for y in (.17, .39, .61, .83) for x in (.14, .38, .62, .86)]
+            for y in (.18, .50, .82) for x in (.14, .38, .62, .86)]
 
 
 def bind(lib, name, result, *args):
@@ -338,6 +338,6 @@ def run_sampler(resources, write, load_json, save_cache, palette, once=False):
             if once:
                 print(f"Glass: {len(samples)} widget(s), {sum(apps for _, apps in samples.values())} desktop app points")
                 return
-            time.sleep(max(.1, 1.25 - (time.monotonic() - start)))
+            time.sleep(max(.1, 1.5 - (time.monotonic() - start)))
     finally:
         wallpaper.close()

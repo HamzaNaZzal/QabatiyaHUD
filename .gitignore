@@ -12,3 +12,13 @@ wallpapers/*.jpeg
 city-input-*.txt
 windows/Skins/QabatiyaHUD/@Resources/Cache/Locations/
 wallpaper_state.json
+preferences.json
+city-input-*.ini
+dist/
+.env
+.env.*
+*.pfx
+*.pem
+*.wsb
+windows/Skins/QabatiyaHUD/@Resources/State/YearDots-*.png
+windows/Skins/QabatiyaHUD/@Resources/Cache/glass_cache.json

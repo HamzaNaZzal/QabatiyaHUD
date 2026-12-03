@@ -61,17 +61,17 @@ def apply_picture(desktop, target):
         raise OSError("Windows did not confirm a shared Fill picture on all displays.")
 
 
-def rotate(resources, load_json, save_cache, write_state, advance=False):
+def rotate(resources, load_json, save_cache, write_state, advance=False, interval=INTERVAL):
     if not WALLPAPERS.is_dir():
         if advance:
-            raise OSError("The wallpaper collection wallpaper folder is missing.")
+            raise OSError("The wallpaper folder is missing.")
         return None
     path = Path(resources) / "State" / "wallpaper_state.json"
     state = load_json(path)
     active = WALLPAPERS / Path(str(state.get("image", ""))).name
     age = time.time() - state.get("applied_at", 0)
-    if (not advance and state.get("interval_seconds") == INTERVAL
-            and active.is_file() and 0 <= age < INTERVAL):
+    if (not advance and state.get("interval_seconds") == interval
+            and active.is_file() and 0 <= age < interval):
         return active
 
     images = sorted((image for image in WALLPAPERS.iterdir()
@@ -79,7 +79,7 @@ def rotate(resources, load_json, save_cache, write_state, advance=False):
                     key=lambda image: image.name.casefold())
     if not images:
         if advance:
-            raise OSError("No wallpaper collection wallpaper images are available.")
+            raise OSError("No wallpaper images are available.")
         return None
     desktop = Wallpaper(Path(resources), load_json, save_cache)
     try:
@@ -91,7 +91,7 @@ def rotate(resources, load_json, save_cache, write_state, advance=False):
         index = next((i for i, image in enumerate(images) if image.name.casefold() == previous), -1)
         target = images[(index + 1) % len(images)]
         apply_picture(desktop, target)
-        record = {"image": target.name, "applied_at": int(time.time()), "interval_seconds": INTERVAL}
+        record = {"image": target.name, "applied_at": int(time.time()), "interval_seconds": interval}
         write_state(path, json.dumps(record, indent=2) + "\n", "utf-8")
         return target
     finally:

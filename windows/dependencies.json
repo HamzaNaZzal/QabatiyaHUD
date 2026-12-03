@@ -1,0 +1,14 @@
+{
+  "python": {
+    "url": "https://www.python.org/ftp/python/3.13.12/python-3.13.12-amd64.exe",
+    "sha256": "96159FCB523AE404B707186A75B4104EE23851E476A5E838E14584CF1E03F981"
+  },
+  "rainmeter": {
+    "url": "https://github.com/rainmeter/rainmeter/releases/download/v4.5.28.3936/Rainmeter-4.5.28.exe",
+    "sha256": "de6e010f8c28882bc28dcd8f319c899f34dfddec51e1e4dd4e7a23f68ebfe14d"
+  },
+  "frost": {
+    "version": "1.1.0",
+    "sha256": "D644FE455845F0665BE5D10CBB5432034C3E7771E2C397C37EF76C1193663D16"
+  }
+}
