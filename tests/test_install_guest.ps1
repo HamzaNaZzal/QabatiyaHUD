@@ -40,13 +40,15 @@ $sentinel=Join-Path (Split-Path -Parent $skin) 'Sentinel\original.txt'
 [void](New-Item -ItemType Directory -Force -Path (Split-Path -Parent $sentinel))
 Set-Content -LiteralPath $sentinel 'unrelated user file'
 Add-Content -LiteralPath $ini -Value @('','[Sentinel\Other]','Active=0') -Encoding Unicode
-$clock='[QabatiyaHUD\Monitor1\ClockWeather]'
-$text=[IO.File]::ReadAllText($ini)
-$text=$text -replace ('(?m)('+[regex]::Escape($clock)+'\r?\n(?:(?!\[)[^\r\n]*\r?\n)*?WindowX=)[^\r\n]+'),'1126@0'
-[IO.File]::WriteAllText($ini,$text,[Text.Encoding]::Unicode)
+. (Join-Path $repo 'windows\maintenance.ps1')
+$clock='QabatiyaHUD\Monitor1\ClockWeather'
+$sample=Read-Ini $ini
+Set-Option $sample $clock WindowX '126@0'
+Write-Ini $ini $sample
+if ('WindowX=126@0' -notin (Read-Ini $ini)[$clock]) { throw 'The fixture did not persist the widget position.' }
 & powershell.exe -NoProfile -File $installer -Language ar -Offline -NoLaunch
 if($LASTEXITCODE){throw 'Reinstallation failed.'}
-if (!(Select-String -LiteralPath $ini -SimpleMatch 'WindowX=126@0' -Quiet)) { throw 'Reinstall changed a user widget position.' }
+if ('WindowX=126@0' -notin (Read-Ini $ini)[$clock]) { throw 'Reinstall changed a user widget position.' }
 $link=Join-Path ([Environment]::GetFolderPath('Startup')) 'QabatiyaHUD.lnk'
 if(!(Test-Path -LiteralPath $link -PathType Leaf)){throw 'Managed startup shortcut missing.'}
 if(!(Select-String -LiteralPath $ini -SimpleMatch '[Sentinel\Other]' -Quiet)){throw 'Unrelated config section disappeared.'}

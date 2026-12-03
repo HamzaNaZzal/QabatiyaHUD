@@ -4,6 +4,14 @@
 
 The visible HUD was launched on a disposable GitHub-hosted Windows runner. Rainmeter was absent before setup, and setup installed it from a SHA-256-verified dependency installer. Python was already present on that runner. A separate Windows Sandbox attempt reached the Python installer while the guest's script policy blocked the PowerShell setup, and no Python setup completion was recorded. Automatic installation starting with both dependencies absent remains unverified.
 
+## v0.2.0-beta development verification
+
+- The wizard opens in both languages in Windows Forms construction checks. The Windows smoke test also builds the tray and settings interfaces in both languages, exercises diagnostics, and checks that a managed reinstall preserves an explicitly set position.
+- The live layout check uses Win32 window rectangles on the disposable 1024×768 desktop. [The desktop probe](https://github.com/HamzaNaZzal/QabatiyaHUD/actions/runs/47169697691/job/144479339468) observed eight HUD windows and confirmed that a layout request moved or resized the primary countdown pill. Physical monitor connection, per-monitor DPI, and tray notification delivery still require an interactive test.
+- Backend tests exercise alert deduplication, dispatch to the Windows WAV API, power-mode decisions, and custom wallpaper ownership. The native Windows fixture verifies restoration after use of a custom folder and preserves an independently selected file in that same folder. Tests do not listen to Adhan playback or simulate a physical battery transition.
+- Gaming and battery-saving modes skip live glass sampling, automatic wallpaper changes, and optional feed refreshes while maintaining the clock, prayers, and weather. No comparable CPU or memory measurement was taken for these modes. The additional tray process runs only when opened.
+- The packaging job waits for the Windows test matrix, clean Rainmeter install smoke test, and native wallpaper job. It exports the committed Windows tree, verifies archive contents and the bundled plugin digest, and produces a ZIP and SHA-256 checksum.
+
 ## v0.1.1-beta verification
 
 - Downloaded the ZIP and checksum from the public [GitHub prerelease](https://github.com/HamzaNaZzal/QabatiyaHUD/releases/tag/v0.1.0-beta). GitHub reports `prerelease=true` and `draft=false`. The ZIP passed its integrity check and matched the published and GitHub-recorded SHA-256 `d0c444132cccbf354fdba3543b2dca6930b0ad0857537771ef3c15207f6bf114`. Its 92 files match tag `c11d1c0` for the packaging scope, with 33 text files differing only in line endings. Setup, removal and settings launchers, helpers, dependency and wallpaper manifests, layouts, widget resources, fonts, the verified plugin, licenses, and both guides were present.
