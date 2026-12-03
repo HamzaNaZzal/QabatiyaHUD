@@ -1,5 +1,7 @@
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
 import unittest
 from unittest.mock import Mock, patch
 
@@ -36,6 +38,19 @@ class LinuxServicesTests(unittest.TestCase):
             self.assertEqual([transfer[key] for key in ("City", "AdhanWav", "WallpaperFolder")], ["", "", ""])
             with self.assertRaises(ValueError):
                 state.save({"WallpaperSeconds": -1})
+
+    def test_corrupt_config_leaves_backup_recovery_available(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            settings = root / "qabatiya-hud/settings.json"
+            settings.parent.mkdir()
+            settings.write_text("{", encoding="utf-8")
+            with patch.dict("os.environ", {"XDG_CONFIG_HOME": directory}):
+                process = subprocess.run([sys.executable, "-B", "-m", "linux.qabatiya_hud", "--snapshot"],
+                                         capture_output=True, text=True)
+            self.assertEqual(process.returncode, 0)
+            self.assertIn("Defaults are active", process.stderr)
+            self.assertEqual(settings.read_text(encoding="utf-8"), "{")
 
     def test_startup_only_changes_the_managed_launcher(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -112,6 +112,7 @@ class HudWindow(Gtk.ApplicationWindow):
 
     def reposition(self):
         scale = self.controller.options["Scale"]
+        self.view.set_zoom_level(scale)
         width, height = round(686 * scale), round(790 * scale)
         if self.monitor is not None:
             area = self.monitor.get_workarea()

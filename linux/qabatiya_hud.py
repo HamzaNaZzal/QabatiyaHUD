@@ -39,12 +39,20 @@ def main():
                 print("The desktop wallpaper service is unavailable.", file=sys.stderr)
                 return 1
             Wallpaper(GnomeWallpaper(background), state.state / "wallpaper.json").recover()
-            settings = state.load()
+            try:
+                settings = state.load()
+            except ValueError:
+                return 0
             if settings["WallpaperEnabled"]:
                 state.save({**settings, "WallpaperEnabled": False})
             return 0
 
-        options = state.load()
+        try:
+            options = state.load()
+        except ValueError:
+            options = normalize({})
+            print("Stored settings could not be read. Defaults are active until settings are saved.",
+                  file=sys.stderr)
         if args.city is not None:
             options["City"] = args.city
         if args.online:
