@@ -1,0 +1,4 @@
+*.ini -text
+*.inc -text
+*.lua -text
+*.cmd text eol=crlf

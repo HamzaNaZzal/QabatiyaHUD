@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.tmp
+*.download
+*.log
+.venv/
+Thumbs.db
+wallpapers/*.jpg
+wallpapers/*.jpeg
+
+.location-update.lock
+city-input-*.txt
+windows/Skins/QabatiyaHUD/@Resources/Cache/Locations/
+wallpaper_state.json
