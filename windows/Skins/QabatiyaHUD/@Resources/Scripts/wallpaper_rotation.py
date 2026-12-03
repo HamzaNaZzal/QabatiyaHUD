@@ -28,10 +28,25 @@ def picture_settings(desktop):
 
 
 def same_picture(desktop, target):
-    expected = os.path.normcase(str(target))
-    return bool(desktop.monitors) and all(
-        path and os.path.normcase(path) == expected for _, path in desktop.monitors
-    )
+    def matches(path):
+        if not path:
+            return False
+        if os.path.normcase(path) == os.path.normcase(str(target)):
+            return True
+        try:
+            return os.path.samefile(path, target)
+        except OSError:
+            return False
+
+    return bool(desktop.monitors) and all(matches(path) for _, path in desktop.monitors)
+
+
+def broadcast_picture(target):
+    user = ct.WinDLL("user32", use_last_error=True)
+    set_wallpaper = bind(user, "SystemParametersInfoW", wt.BOOL,
+                         wt.UINT, wt.UINT, wt.LPCWSTR, wt.UINT)
+    if not set_wallpaper(SPI_SET_DESKTOP_WALLPAPER, 0, str(target), SPIF_UPDATE_INI_AND_BROADCAST):
+        raise ct.WinError(ct.get_last_error())
 
 
 def apply_picture(desktop, target):
@@ -47,11 +62,7 @@ def apply_picture(desktop, target):
         winreg.SetValueEx(key, "TileWallpaper", 0, winreg.REG_SZ, "0")
     if not picture_mode and set_all(desktop.com, None, str(target)) < 0:
         raise OSError("Windows could not switch the slideshow to a desktop picture.")
-    user = ct.WinDLL("user32", use_last_error=True)
-    set_wallpaper = bind(user, "SystemParametersInfoW", wt.BOOL,
-                         wt.UINT, wt.UINT, wt.LPCWSTR, wt.UINT)
-    if not set_wallpaper(SPI_SET_DESKTOP_WALLPAPER, 0, str(target), SPIF_UPDATE_INI_AND_BROADCAST):
-        raise ct.WinError(ct.get_last_error())
+    broadcast_picture(target)
     desktop.refresh()
     if picture_settings(desktop) != (True, FILL) or not same_picture(desktop, target):
         if set_all(desktop.com, None, str(target)) < 0:

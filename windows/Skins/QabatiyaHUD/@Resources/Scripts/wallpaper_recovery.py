@@ -5,10 +5,11 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import time
 import winreg
 
 from backdrop import Wallpaper
-from wallpaper_rotation import WALLPAPERS, picture_settings, same_picture
+from wallpaper_rotation import WALLPAPERS, broadcast_picture, picture_settings, same_picture
 
 
 def background_type():
@@ -56,14 +57,20 @@ def main():
                 target = Path(saved.get("backup", ""))
             if not target.is_file():
                 raise OSError("The previous wallpaper file is missing; the current desktop was retained.")
-            set_picture = desktop.method(3, ct.c_long, wt.LPCWSTR, wt.LPCWSTR)
             set_position = desktop.method(10, ct.c_long, wt.UINT)
             # Keep the HUD-owned picture in place if setting its saved position fails.
-            if set_position(desktop.com, saved["position"]) < 0 or set_picture(desktop.com, None, str(target)) < 0:
-                raise OSError("Windows rejected the saved wallpaper.")
-            desktop.refresh()
-            if not same_picture(desktop, target) or picture_settings(desktop) != (True, saved["position"]):
-                raise OSError("Windows did not confirm the restored picture and position.")
+            if set_position(desktop.com, saved["position"]) < 0:
+                raise OSError("Windows rejected the saved wallpaper position.")
+            broadcast_picture(target.resolve())
+            for _ in range(7):
+                desktop.refresh()
+                picture_matches = same_picture(desktop, target)
+                settings = picture_settings(desktop)
+                if picture_matches and settings == (True, saved["position"]):
+                    return
+                time.sleep(0.15)
+            raise OSError(f"Windows did not confirm wallpaper recovery: picture match={picture_matches}, "
+                          f"mode and position={settings}, expected position={saved['position']}.")
         else:
             raise ValueError("Unknown wallpaper recovery action.")
     finally:

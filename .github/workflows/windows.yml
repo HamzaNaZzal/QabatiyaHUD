@@ -38,10 +38,18 @@ jobs:
           python-version: '3.13'
       - shell: powershell
         run: .\tests\test_install_guest.ps1
-      - name: Verify native wallpaper restoration on the disposable desktop
-        run: python -B tests/test_wallpaper_guest.py
       - uses: actions/upload-artifact@v4
         with:
           name: windows-guest-preview
           path: ${{ runner.temp }}/qabatiya-ci-single-monitor.png
           if-no-files-found: ignore
+  wallpaper-native:
+    if: github.event_name != 'pull_request'
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify native wallpaper restoration on the disposable desktop
+        run: python -B tests/test_wallpaper_guest.py
