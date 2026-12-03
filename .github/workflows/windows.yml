@@ -38,6 +38,8 @@ jobs:
           python-version: '3.13'
       - shell: powershell
         run: .\tests\test_install_guest.ps1
+      - name: Verify native wallpaper restoration on the disposable desktop
+        run: python -B tests/test_wallpaper_guest.py
       - uses: actions/upload-artifact@v4
         with:
           name: windows-guest-preview

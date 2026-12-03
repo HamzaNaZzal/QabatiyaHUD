@@ -8,6 +8,11 @@ try {
     $here=Split-Path -Parent $PSScriptRoot
     . (Join-Path $here 'windows\maintenance.ps1')
     . (Join-Path $here 'windows\display_layout.ps1')
+    . (Join-Path $here 'windows\update_check.ps1')
+    $releases=@(@{tag_name='v1.0.0-beta.2';prerelease=$true},@{tag_name='v1.0.0';draft=$true},@{tag_name='v0.9.0'})
+    if ((Find-NewerHudRelease 'v1.0.0-beta' $releases) -ne 'v1.0.0-beta.2' -or
+        (Find-NewerHudRelease 'v0.8.0' $releases) -ne 'v0.9.0' -or
+        (Find-NewerHudRelease 'v0.9.0' $releases)) { throw 'Update channel selection failed.' }
     $skinRoot=Join-Path $temp ('skins '+[char]0x0639)
     $skin=Join-Path $skinRoot 'QabatiyaHUD'
     $expected=Join-Path $skin 'owned.ini'

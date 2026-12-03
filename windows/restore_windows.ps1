@@ -154,8 +154,7 @@ try {
         }
     }
     $result=@{Files=@($baseline.Values); Python=$python; WallpaperModule=$wallpaperModule; Wallpaper=$wallpaper}
-    if ($existing -and $existing.Wallpaper) {
-        $result.WallpaperModule=$existing.WallpaperModule
+    if ($existing -and $existing.Wallpaper -and (Read-Record $existing.Wallpaper).supported) {
         $result.Wallpaper=$existing.Wallpaper
     }
     Write-Record $ownership $result

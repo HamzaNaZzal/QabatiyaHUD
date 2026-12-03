@@ -8,7 +8,7 @@ import sys
 import winreg
 
 from backdrop import Wallpaper
-from wallpaper_rotation import WALLPAPERS, picture_settings
+from wallpaper_rotation import WALLPAPERS, picture_settings, same_picture
 
 
 def background_type():
@@ -47,7 +47,7 @@ def main():
                                          "backup": str(backup), "position": position}), encoding="utf-8")
         elif action == "restore-owned":
             saved = json.loads(output.read_text(encoding="utf-8"))
-            if not saved["supported"] or not paths or not all(
+            if not saved["supported"] or not mode or background_type() not in (None, 0) or not paths or not all(
                 path and Path(path).parent.resolve() == WALLPAPERS.resolve() for path in paths
             ):
                 return
@@ -58,8 +58,12 @@ def main():
                 raise OSError("The previous wallpaper file is missing; the current desktop was retained.")
             set_picture = desktop.method(3, ct.c_long, wt.LPCWSTR, wt.LPCWSTR)
             set_position = desktop.method(10, ct.c_long, wt.UINT)
-            if set_picture(desktop.com, None, str(target)) < 0 or set_position(desktop.com, saved["position"]) < 0:
+            # Keep the HUD-owned picture in place if setting its saved position fails.
+            if set_position(desktop.com, saved["position"]) < 0 or set_picture(desktop.com, None, str(target)) < 0:
                 raise OSError("Windows rejected the saved wallpaper.")
+            desktop.refresh()
+            if not same_picture(desktop, target) or picture_settings(desktop) != (True, saved["position"]):
+                raise OSError("Windows did not confirm the restored picture and position.")
         else:
             raise ValueError("Unknown wallpaper recovery action.")
     finally:

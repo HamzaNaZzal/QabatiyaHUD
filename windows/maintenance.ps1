@@ -158,9 +158,9 @@ function Undo-Pending($Record) {
         catch { $wallpaperFailure=$_ }
     }
     foreach ($entry in $Record.Files) { Undo-File $entry }
-    if ($wallpaperFailure) { throw $wallpaperFailure }
-    Remove-Item -LiteralPath $pending
+    if (!$wallpaperFailure) { Remove-Item -LiteralPath $pending }
     if ($Record.WasRunning -and (Test-Path -LiteralPath $rainmeter)) { Start-HudProcess }
+    if ($wallpaperFailure) { throw $wallpaperFailure }
 }
 function Open-MaintenanceLock {
     [void](New-Item -ItemType Directory -Force -Path $homeData)

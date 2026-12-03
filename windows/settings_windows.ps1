@@ -12,6 +12,7 @@ if (!$Language) {
     $Language=if ($prefs.Language -in 'en','ar') {$prefs.Language} else {'en'}
 }
 function L([string]$En,[string]$Ar) { if($Language -eq 'ar'){$Ar}else{$En} }
+. (Join-Path $PSScriptRoot 'update_check.ps1')
 $form=[Windows.Forms.Form]::new()
 $form.Text=L 'QabatiyaHUD settings' 'إعدادات QabatiyaHUD'
 $form.ClientSize=[Drawing.Size]::new(500,322)
@@ -53,6 +54,16 @@ $save=[Windows.Forms.Button]::new()
 $save.Text=L 'Save' 'حفظ'
 $save.Location=[Drawing.Point]::new(365,265); $save.Width=115
 $form.Controls.Add($save); $form.AcceptButton=$save
+$check=[Windows.Forms.Button]::new()
+$check.Text=L 'Check for updates' 'التحقق من التحديثات'
+$check.Location=[Drawing.Point]::new(16,265); $check.Width=190
+$form.Controls.Add($check)
+$check.Add_Click({
+    $form.UseWaitCursor=$true
+    try { [void][Windows.Forms.MessageBox]::Show((Get-HudUpdateMessage),$form.Text) }
+    catch { [void][Windows.Forms.MessageBox]::Show((L 'GitHub could not be checked. Try again later.' 'تعذّر التحقق من GitHub. حاول لاحقاً.'),$form.Text) }
+    finally { $form.UseWaitCursor=$false }
+})
 $save.Add_Click({
     try {
         $lock=Open-MaintenanceLock

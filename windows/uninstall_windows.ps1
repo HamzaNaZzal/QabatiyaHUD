@@ -13,13 +13,17 @@ try {
         Say 'No managed QabatiyaHUD installation was found.' 'لم يُعثر على تثبيت مُدار للواجهة.'
         return
     }
+    foreach($entry in $record.Files) { Assert-RegularPath $entry.Target }
     Say 'Unloading the HUD and restoring backed-up settings…' 'جارٍ إيقاف الواجهة واستعادة الإعدادات المحفوظة…'
     $wasRunning=[bool](Get-Process Rainmeter -ErrorAction SilentlyContinue)
     Stop-HudProcess
     try {
         if ($record.Wallpaper) {
             try { Invoke-Wallpaper $record.Python $record.WallpaperModule restore-owned $record.Wallpaper }
-            catch { Write-Warning $_.Exception.Message }
+            catch {
+                Say 'Wallpaper recovery failed. Fix the issue in the log and retry uninstall.' 'تعذّرت استعادة الخلفية. عالج المشكلة المذكورة في السجل ثم أعد محاولة الإزالة.'
+                throw
+            }
         }
         $retained=@()
         foreach($entry in $record.Files) {

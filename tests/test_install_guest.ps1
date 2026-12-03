@@ -48,6 +48,19 @@ try {
 if(!(Select-String -LiteralPath (Join-Path $skin '@Resources\Scripts\update_hud.py') -SimpleMatch 'def cli():' -Quiet)){
     throw 'Rollback did not restore the prior updater.'
 }
+$ledger=Join-Path $env:LOCALAPPDATA 'QabatiyaHUD\installation.json'
+$originalLedger=[IO.File]::ReadAllBytes($ledger)
+$failure=Join-Path $repo 'wallpaper-failure.py'
+Set-Content -LiteralPath $failure 'raise SystemExit(31)' -Encoding ascii
+try {
+    $probe=Get-Content -LiteralPath $ledger -Raw -Encoding UTF8 | ConvertFrom-Json
+    $probe.WallpaperModule=$failure
+    $probe | ConvertTo-Json -Depth 9 | Set-Content -LiteralPath $ledger -Encoding UTF8
+    & powershell.exe -NoProfile -File $uninstaller -Language en
+    if (!$LASTEXITCODE -or !(Test-Path -LiteralPath $ledger) -or !(Test-Path -LiteralPath $installed) -or
+        !(Test-Path -LiteralPath $link)) { throw 'Failed wallpaper restoration did not leave uninstall retryable.' }
+    'Uninstall retained its recovery ledger and HUD files after an injected wallpaper error.'
+} finally { [IO.File]::WriteAllBytes($ledger,$originalLedger) }
 & powershell.exe -NoProfile -File $uninstaller -Language ar
 if($LASTEXITCODE -or !(Test-Path -LiteralPath $sentinel) -or (Test-Path -LiteralPath $link) -or
    !(Select-String -LiteralPath $ini -SimpleMatch '[Sentinel\Other]' -Quiet) -or
