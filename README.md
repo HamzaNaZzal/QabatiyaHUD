@@ -21,12 +21,12 @@ Setup fetches 85 wallpapers and verifies each image. An existing Python and Rain
 
 ## Install and use
 
-1. Download the beta ZIP under **Releases**, extract it, and open **Restore-Windows.cmd**. Review the package checksum if you downloaded a release. If Windows policy blocks unsigned scripts, follow the manual setup below or your device administrator's policy.
+1. Download the Windows ZIP from [v0.1.1-beta](https://github.com/HamzaNaZzal/QabatiyaHUD/releases/tag/v0.1.1-beta). Compare its SHA-256 with the attached checksum, extract it, and open **Restore-Windows.cmd**. If Windows policy blocks unsigned scripts, follow the manual setup below or your device administrator's policy.
 2. The launcher uses your Windows interface language by default. Run **Restore-Windows.cmd -Language ar** or **Restore-Windows.cmd -Language en** from a terminal to choose explicitly. Use **-NoStartup**, **-KeepWallpaper**, **-Offline**, or **-InstallSkill** as needed. An offline dependency directory can be supplied with **-DependencyDirectory**.
 3. Click the weather line to type a city. Right-click the clock or prayer grid for presets, or select **تغيير الخلفية الآن** to advance the supported Picture background.
 4. Open **Settings-Windows.cmd** for language, city, prayer method, wallpaper interval, and size. Changes to size take effect the next time setup recalculates the layout. The HUD keeps its Arabic typography. The language setting changes the settings dialog and city and wallpaper error messages.
-5. In packages that include **Check for updates**, press it in Settings to look up releases on GitHub. The check runs only when requested and shows a release link when available. You choose when to download and install.
-5. Use **Rainmeter → Manage → Skins → QabatiyaHUD → CustomWidgets** to toggle optional skins. Edit **@Resources/Variables.inc** in UTF-16 LE with BOM to change **VerseMode** or set **MatchTeams** to club names or IDs separated by a pipe.
+5. Press **Check for updates** in Settings to look up releases on GitHub. The check runs only when requested and shows a release link when available. You choose when to download and install.
+6. Use **Rainmeter → Manage → Skins → QabatiyaHUD → CustomWidgets** to toggle optional skins. Edit **@Resources/Variables.inc** in UTF-16 LE with BOM to change **VerseMode** or set **MatchTeams** to club names or IDs separated by a pipe.
 
 Setup keeps slideshows, Spotlight, and backgrounds it cannot safely restore. An existing standard shared picture is backed up before switching it. Your unrelated Rainmeter settings, skins, and startup shortcuts are preserved.
 
