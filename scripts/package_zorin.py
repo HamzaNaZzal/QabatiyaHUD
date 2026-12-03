@@ -62,7 +62,7 @@ def main():
     version = re.search(r'(?m)^VERSION = "(\d+\.\d+\.\d+(?:-beta\.\d+)?)"$', version_source)[1]
     deb_version = version.replace("-beta.", "~beta")
     epoch = int(git("show", "-s", "--format=%ct", commit))
-    filename = f"qabatiya-hud_{deb_version}_all.deb"
+    filename = f"qabatiya-hud-zorin-{version}-all.deb"
 
     def checked(name, data):
         if scan(name, data, terms):

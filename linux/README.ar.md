@@ -14,8 +14,8 @@
 نفّذ الأمرين من مجلد التنزيل.
 
 ```sh
-sha256sum --check qabatiya-hud_0.1.0~beta1_all.deb.sha256
-sudo apt install ./qabatiya-hud_0.1.0~beta1_all.deb
+sha256sum --check qabatiya-hud-zorin-0.1.0-beta.1-all.deb.sha256
+sudo apt install ./qabatiya-hud-zorin-0.1.0-beta.1-all.deb
 ```
 
 افتح **واجهة قباطية** من قائمة التطبيقات أو شغّل `qabatiya-hud`.

@@ -14,8 +14,8 @@ the Zorin `.deb` and its checksum from
 download folder, verify and install the named package.
 
 ```sh
-sha256sum --check qabatiya-hud_0.1.0~beta1_all.deb.sha256
-sudo apt install ./qabatiya-hud_0.1.0~beta1_all.deb
+sha256sum --check qabatiya-hud-zorin-0.1.0-beta.1-all.deb.sha256
+sudo apt install ./qabatiya-hud-zorin-0.1.0-beta.1-all.deb
 ```
 
 Open **QabatiyaHUD** from the app menu or run `qabatiya-hud`. Use the window menu,
