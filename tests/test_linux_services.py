@@ -45,9 +45,9 @@ class LinuxServicesTests(unittest.TestCase):
             settings = root / "qabatiya-hud/settings.json"
             settings.parent.mkdir()
             settings.write_text("{", encoding="utf-8")
-            with patch.dict("os.environ", {"XDG_CONFIG_HOME": directory}):
+            with patch.dict("os.environ", {"XDG_CONFIG_HOME": directory, "PYTHONIOENCODING": "utf-8"}):
                 process = subprocess.run([sys.executable, "-B", "-m", "linux.qabatiya_hud", "--snapshot"],
-                                         capture_output=True, text=True)
+                                         capture_output=True, encoding="utf-8")
             self.assertEqual(process.returncode, 0)
             self.assertIn("Defaults are active", process.stderr)
             self.assertEqual(settings.read_text(encoding="utf-8"), "{")
