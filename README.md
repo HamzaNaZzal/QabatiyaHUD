@@ -1,5 +1,6 @@
-
 # QabatiyaHUD
+
+![QabatiyaHUD Desktop Preview](assets/preview.png)
 
 QabatiyaHUD is an RTL Arabic desktop HUD for Windows and Rainmeter. It places prayer, weather, calendar, and wallpaper controls on your desktop with a clear Liquid Glass style.
 
