@@ -25,6 +25,9 @@ if (!$before) {
 if($LASTEXITCODE){throw 'Installation failed.'}
 $installed=Join-Path $skin '@Resources\State\live_data.inc'
 if(!(Select-String -LiteralPath $installed -Pattern '^PrayerSource=(Aladhan|Solar)$' -Quiet)){throw 'Offline data was not generated.'}
+$preview=Join-Path $env:RUNNER_TEMP 'qabatiya-ci-single-monitor.png'
+& python -B (Join-Path $PSScriptRoot 'capture_ci.py') (Join-Path $env:ProgramFiles 'Rainmeter\Rainmeter.exe') $skin $preview
+if ($LASTEXITCODE) { Write-Warning 'The hosted desktop capture did not complete.' }
 $ini=Join-Path $env:APPDATA 'Rainmeter\Rainmeter.ini'
 $sentinel=Join-Path (Split-Path -Parent $skin) 'Sentinel\original.txt'
 [void](New-Item -ItemType Directory -Force -Path (Split-Path -Parent $sentinel))

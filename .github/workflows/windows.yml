@@ -38,3 +38,8 @@ jobs:
           python-version: '3.13'
       - shell: powershell
         run: .\tests\test_install_guest.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-guest-preview
+          path: ${{ runner.temp }}/qabatiya-ci-single-monitor.png
+          if-no-files-found: ignore
