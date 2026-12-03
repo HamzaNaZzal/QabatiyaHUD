@@ -11,6 +11,7 @@ function Save-AppPreferences($Value) {
     $lock=Open-MaintenanceLock
     try {
         if (!(Read-Record $ownership)) { throw (L 'The HUD was removed.' 'أزيلت الواجهة.') }
+        Assert-RegularPath $configFile
         if (!(Read-Record $installed.Wallpaper).supported) { $Value.WallpaperEnabled=$false }
         Write-Record $configFile $Value
     } finally { $lock.Dispose() }
@@ -19,7 +20,8 @@ function Invoke-HudBang([string]$Command) {
     if (!(Get-Process Rainmeter -ErrorAction SilentlyContinue)) {
         throw (L 'Start Rainmeter before using this control.' 'شغّل Rainmeter قبل استخدام هذا الخيار.')
     }
-    & $rainmeter $Command
+    # Rainmeter parses the raw command line, including brackets and embedded quotes.
+    Start-Process -FilePath $rainmeter -ArgumentList $Command -WindowStyle Hidden
 }
 function Get-HudTool([string]$Name) {
     $installedTool=Join-Path (Join-Path $skin '@Resources\Tools') $Name

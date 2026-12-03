@@ -462,9 +462,12 @@ def main(location, force=False, next_wallpaper=False):
     weather = refresh_weather(timestamp, location, force=force)
     table = load_json(CALENDAR / "umm_al_qura.json")
     def alert(days):
-        if not OFFLINE and (preferences["PrayerNotifications"] or preferences["AdhanWav"]):
-            queue_alert(timestamp, days, {key: NAMES[key] for key in IQAMAH}, location.Timezone,
-                        load_json, save_cache, LOCATION.with_name("prayer-alert.json"))
+        if preferences["PrayerNotifications"] or preferences["AdhanWav"]:
+            try:
+                queue_alert(timestamp, days, {key: NAMES[key] for key in IQAMAH}, location.Timezone,
+                            load_json, save_cache, LOCATION.with_name("prayer-alert.json"))
+            except OSError as error:
+                print(f"Prayer alert delayed: {error}", file=sys.stderr)
 
     values = snapshot(now, rows, weather, table, effective, on_days=alert)
     zones = {} if limited else wallpaper_sample(Path(RESOURCES), load_json, save_cache, picture=picture)
@@ -518,8 +521,11 @@ def cli():
     if args.glass_live or args.glass_once:
         def options():
             prefs = read_preferences(RESOURCES)
-            if prefs["AdhanWav"] and not OFFLINE:
-                play_alert(RESOURCES, prefs, load_json, save_cache, int(time.time()))
+            if prefs["AdhanWav"]:
+                try:
+                    play_alert(RESOURCES, prefs, load_json, save_cache, int(time.time()))
+                except OSError as error:
+                    print(f"Adhan audio delayed: {error}", flush=True)
             return low_activity(prefs), effective_appearance(prefs["Appearance"])
         run_sampler(RESOURCES, atomic_write, load_json, save_cache, glass_colors, options, once=args.glass_once)
         return

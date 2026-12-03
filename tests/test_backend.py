@@ -115,6 +115,7 @@ class HudTests(unittest.TestCase):
         import wallpaper_rotation as rotation
         folder = self.resources / "صور مخصصة"
         folder.mkdir()
+        folder = folder.resolve()
         for name in ("a.jpg", "b.jpg"):
             (folder / name).touch()
         desktop = unittest.mock.Mock()

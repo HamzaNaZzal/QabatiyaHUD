@@ -164,7 +164,7 @@ $save=Button $form (L 'Save' 'حفظ') 463 352 134 {
     $fields=Get-Fields
     foreach ($key in 'WallpaperFolder','AdhanWav') {
         $value=$fields[$key]
-        if ($value -and ((![IO.Path]::IsPathRooted($value)) -or $value -match '^[\\/]{2}')) {
+        if ($value -and $value -notmatch '^[A-Za-z]:[\\/]') {
             throw (L 'Select a local absolute folder or WAV path.' 'اختر مساراً محلياً كاملاً للمجلد أو ملف WAV.')
         }
     }

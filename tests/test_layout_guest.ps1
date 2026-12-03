@@ -8,4 +8,5 @@ Add-Type -AssemblyName System.Windows.Forms
 . (Join-Path $WindowsFolder 'app_common.ps1')
 . (Join-Path $WindowsFolder 'layout_runtime.ps1')
 function L($En,$Ar) { $En }
+$VerbosePreference='Continue'
 Set-HudDesktopLayout 0.5

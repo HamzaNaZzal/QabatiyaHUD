@@ -22,11 +22,14 @@ def background_type():
 
 
 def owned_picture(desktop, paths, journal):
-    if journal and journal.is_file():
+    if journal:
+        if not journal.is_file():
+            return False
         data = json.loads(journal.read_text(encoding="utf-8"))
         recorded = [data.get(key) for key in ("path", "pending") if data.get(key)]
-        if recorded:
-            return any(same_picture(desktop, Path(path)) for path in recorded)
+        if not data.get("path") and data.get("image"):
+            recorded.append(WALLPAPERS / Path(data["image"]).name)
+        return any(same_picture(desktop, Path(path)) for path in recorded)
     return all(path and Path(path).parent.resolve() == WALLPAPERS.resolve() for path in paths)
 
 

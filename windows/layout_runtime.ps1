@@ -36,11 +36,13 @@ function Set-HudDesktopLayout([double]$Scale) {
         $screens=@(Get-HudScreens | ForEach-Object {$_.WorkingArea})
         $display=Set-StackLayout $layoutOptions $screens ([Windows.Forms.SystemInformation]::VirtualScreen) $skin $Scale
         $destination=Join-Path $skin '@Resources\Display.inc'
+        Assert-RegularPath $destination
         $temporary=$destination+'.tmp'
         Set-Content -LiteralPath $temporary -Value $display -Encoding Unicode
         if ([IO.File]::Exists($destination)) { [IO.File]::Replace($temporary,$destination,$temporary+'.prior'); [IO.File]::Delete($temporary+'.prior') }
         else { [IO.File]::Move($temporary,$destination) }
         $commands=@(Get-HudLayoutCommands $layoutOptions (Read-Ini $activeIni))
+        Write-Verbose ("Sending layout commands for {0} widget configurations." -f $commands.Count)
         if ($commands.Count) { Invoke-HudBang ($commands -join '') }
     } finally { $lock.Dispose() }
 }
