@@ -54,13 +54,16 @@ class PackageTests(unittest.TestCase):
                     self.assertTrue(list(folder.glob("*.ini")), section)
 
     def test_readme_links_and_arabic_wrapper(self):
-        for doc in ("README.md", "README.ar.md", "RELEASE.md", "SECURITY.md", "CONTRIBUTING.md"):
-            source = (ROOT / doc).read_text(encoding="utf-8")
-            if doc == "README.ar.md":
+        guides = sorted((ROOT / "docs").glob("README-Windows*.md"))
+        pages = [ROOT / name for name in ("README.md", "README.ar.md", "RELEASE.md",
+                                         "SECURITY.md", "CONTRIBUTING.md")]
+        for doc in pages + guides:
+            source = doc.read_text(encoding="utf-8")
+            if doc.name.endswith(".ar.md"):
                 self.assertIn('<div dir="rtl" lang="ar">', source)
                 self.assertIn("</div>", source)
                 self.assertNotIn("\ufffd", source)
             for link in re.findall(r'\]\(([^)]+)\)|(?:href|src)="([^"]+)"', source):
                 target = urlsplit(next(part for part in link if part))
                 if not target.scheme and not target.netloc and target.path:
-                    self.assertTrue((ROOT / unquote(target.path)).is_file(), (doc, target.path))
+                    self.assertTrue((doc.parent / unquote(target.path)).is_file(), (doc, target.path))
