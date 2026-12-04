@@ -1,6 +1,6 @@
 # QabatiyaHUD for Windows: detailed guide
 
-[Beginner installation page](../README.md) · [العربية](../README.ar.md)
+[Beginner installation page](../README.md) · [العربية](README-Windows.ar.md)
 
 This page contains optional technical instructions. Most users should use the four-step installer in the main README.
 
@@ -12,8 +12,8 @@ The setup fetches 85 wallpaper images and checks them. With Python and Rainmeter
 
 ## Installer steps
 
-1. Download `QabatiyaHUD-v0.2.0-beta-windows.zip` from [public releases](https://github.com/HamzaNazzal/QabatiyaHUD/releases).
-2. Compare its SHA-256 using the matching `.sha256` release asset if you want to verify the download. Extract the ZIP.
+1. Download `QabatiyaHUD-v0.2.0-beta-windows.zip` from [the Windows release](https://github.com/HamzaNazzal/QabatiyaHUD/releases/tag/v0.2.0-beta).
+2. Download the matching `.sha256` file. Run `Get-FileHash .\QabatiyaHUD-v0.2.0-beta-windows.zip -Algorithm SHA256` in PowerShell from the download folder. Compare the hash with the first field of the checksum file. If they differ, discard the ZIP. Extract the verified ZIP.
 3. Double-click `Install-Windows.cmd` and follow the bilingual wizard. For a managed existing installation, the wizard preserves widget positions unless you select a layout reset.
 4. Open `Settings-Windows.cmd` for preferences or `Tray-Windows.cmd` for tray controls. `Uninstall-Windows.cmd` removes the managed HUD.
 

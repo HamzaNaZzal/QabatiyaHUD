@@ -26,7 +26,7 @@ jobs:
       - shell: powershell
         run: .\tests\test_setup.ps1
   install-smoke:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
@@ -39,7 +39,7 @@ jobs:
       - shell: powershell
         run: .\tests\test_install_guest.ps1
   wallpaper-native:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: windows-2022
     timeout-minutes: 5
     steps:
@@ -49,7 +49,7 @@ jobs:
       - name: Verify native wallpaper restoration on the disposable desktop
         run: python -B tests/test_wallpaper_guest.py
   package-windows:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     needs: [tests, install-smoke, wallpaper-native]
     runs-on: windows-2022
     timeout-minutes: 8
@@ -67,6 +67,7 @@ jobs:
           python -B scripts/check_privacy.py --file $packages[0].FullName
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           name: qabatiya-windows-beta-assets
           path: |

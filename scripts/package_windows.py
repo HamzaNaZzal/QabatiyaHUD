@@ -15,9 +15,10 @@ SCOPE = (
     "Diagnose-Windows.cmd", "Uninstall-Windows.cmd", "windows", "wallpapers", "assets", "skill",
     "README.md", "README.ar.md", "CHANGELOG.md", "FINAL_REPORT.md", "RELEASE.md",
     "LICENSE", "SECURITY.md", "CONTRIBUTING.md",
+    "docs/README-Windows.md", "docs/README-Windows.ar.md",
 )
 REQUIRED = {
-    *[path for path in SCOPE if "." in path],
+    *[path for path in SCOPE if "." in path and not path.startswith("docs/")],
     "windows/version.txt", "windows/dependencies.json", "windows/settings_windows.ps1",
     "windows/restore_windows.ps1", "windows/install_wizard.ps1", "windows/uninstall_windows.ps1",
     "windows/app_common.ps1", "windows/tray_windows.ps1", "windows/layout_runtime.ps1",
