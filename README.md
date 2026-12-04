@@ -1,62 +1,74 @@
 # QabatiyaHUD
 
-[العربية](README.ar.md) · English
+[English](README.md) · [العربية](README.ar.md)
 
-![QabatiyaHUD Desktop Preview](assets/preview.png)
+**Choose your system:**
 
-QabatiyaHUD is a Windows Rainmeter dashboard with an Arabic RTL layout, Eastern Arabic numerals, IBM Plex Sans Arabic, and translucent Liquid Glass cards.
+[![Download for Windows](https://img.shields.io/badge/Download-Windows-167C80?style=for-the-badge)](https://github.com/HamzaNazzal/QabatiyaHUD/releases/download/v0.2.0-beta/QabatiyaHUD-v0.2.0-beta-windows.zip) [![Download for Zorin OS](https://img.shields.io/badge/Download-Zorin%20OS-5B4BDB?style=for-the-badge)](https://github.com/HamzaNazzal/QabatiyaHUD/releases/download/zorin-v0.1.0-beta.1/qabatiya-hud-zorin-0.1.0-beta.1-all.deb)
 
-## Features
+Windows and Zorin OS have separate downloads. Choose the button for your computer. These links download the installer packages directly; they do not download the project source.
 
-- Aladhan prayer times, an Adhan and Iqamah countdown, an offline solar estimate, Umm al-Qura Hijri and Gregorian dates, and a Ramadan countdown.
-- Open-Meteo weather and a five-day outlook. Search for a city in Arabic or English, or use five quick presets.
-- FrostBehind glass, a shared wallpaper that advances every ten minutes by default, and layouts for one or two screens.
-- Optional VerseHadith, YearDots, Matches, Markets, and Forecast5Day skins.
+![QabatiyaHUD desktop preview](assets/preview.png)
 
-## Requirements
+QabatiyaHUD puts prayer times, weather, dates, and other useful information on your desktop. The Windows version uses Rainmeter, a small helper that the installer can set up for you. The Zorin OS version is a native Linux desktop app. Both include Arabic and English settings.
 
-Windows 10 or 11 x64, Rainmeter x64, and Python 3.9 or newer. Setup can download pinned Python and Rainmeter installers and verifies their SHA-256 checksums. Missing system-wide Rainmeter needs administrator approval. The setup will stop if it does not have the necessary permissions.
+## Install in four easy steps
 
-Setup fetches 85 wallpapers and verifies each image. An existing Python and Rainmeter installation can run the HUD offline with the bundled prayer seed and solar fallback. Weather and other online feeds may be stale or unavailable.
+### 1. ⬇️ Download
 
-## Install and use
+- **Windows:** click **Download for Windows**. Save `QabatiyaHUD-v0.2.0-beta-windows.zip`.
+- **Zorin OS:** click **Download for Zorin OS**. Save `qabatiya-hud-zorin-0.1.0-beta.1-all.deb`.
 
-1. Download the Windows ZIP from [Releases](https://github.com/HamzaNaZzal/QabatiyaHUD/releases). Compare its SHA-256 with the attached checksum, extract it, and open **Install-Windows.cmd** for the bilingual wizard. The command-line **Restore-Windows.cmd** remains available for unattended setup. If Windows policy blocks unsigned scripts, follow the manual setup below or your device administrator's policy.
-2. The launcher uses your Windows interface language by default. Run **Restore-Windows.cmd -Language ar** or **Restore-Windows.cmd -Language en** from a terminal to choose explicitly. Use **-NoStartup**, **-KeepWallpaper**, **-Offline**, or **-InstallSkill** as needed. An offline dependency directory can be supplied with **-DependencyDirectory**.
-3. Click the weather line to type a city. Right-click the clock or prayer grid for presets, or select **تغيير الخلفية الآن** to advance the supported Picture background.
-4. Open **Settings-Windows.cmd** to choose your language, city, prayer method, appearance, and desktop preferences. **Desktop → Arrange now** applies the selected size and recalculates positions. Close the tray or disable auto-arrange to retain manual positions when connecting displays.
-5. Press **Check for updates** in Settings to look up releases on GitHub. The check runs only when requested and shows a release link when available. You choose when to download and install.
-6. Use **Rainmeter → Manage → Skins → QabatiyaHUD → CustomWidgets** to toggle optional skins. Edit **@Resources/Variables.inc** in UTF-16 LE with BOM to change **VerseMode** or set **MatchTeams** to club names or IDs separated by a pipe.
+Use the matching file name above. Do not choose **Source code** on the Releases page; those downloads are for developers.
 
-Open **Tray-Windows.cmd** to use the tray menu. With **Auto-arrange** enabled, the open tray detects changes to display work areas and arranges the first two displays. Use **Window positioning** to open Rainmeter Manage for dragging and manual placement. Managed upgrades keep existing positions unless you run Restore with **-ResetLayout**.
+### 2. 📂 Extract (Windows only)
 
-Under **Reminders & power**, choose a local WAV for Adhan audio or enable prayer notifications. Visual notifications require the tray and follow Windows notification preferences. **Gaming mode** stays on until you switch it off. **Save power on battery** activates when Windows reports battery power. Both suspend desktop sampling and automatic wallpaper rotation, and use cached optional feeds while the clock, prayers, and weather stay active.
+Find the downloaded ZIP file, usually in **Downloads**. Right-click it and choose **Extract All**, then choose **Extract**. Zorin uses a `.deb` app package, so there is nothing to extract.
 
-The **Desktop** tab accepts a local folder of JPEG, PNG, or BMP images. Wallpaper rotation requires a supported picture backup from setup. The **Tools** tab imports or exports preferences as JSON, including any configured local file paths. Import previews the values for you to save. It leaves widget positions, city, caches, and wallpaper backups out of the export. Run **Diagnose-Windows.cmd** for explanations of common problems. Use **-Text** for terminal output.
+### 3. 🖱️ Install
 
-Setup keeps slideshows, Spotlight, and backgrounds it cannot safely restore. An existing standard shared picture is backed up before switching it. Your unrelated Rainmeter settings, skins, and startup shortcuts are preserved.
+- **Windows:** open the extracted folder and double-click **`Install-Windows.cmd`**. This is the installer. Follow the on-screen questions. It can download and install the software QabatiyaHUD needs.
+- **Zorin OS:** double-click the downloaded `.deb` file, then choose **Install** in the software window. Zorin can fetch the required support software for you.
 
-### Manual installation
+Your computer may ask you to approve the installation. On Windows, choose **Yes** if you started the QabatiyaHUD installer. On Zorin, enter your computer password when the software app asks. This lets the system install shared software; it is a normal part of installing an app. If you are unsure, ask the person who manages your computer.
 
-1. Install [Rainmeter x64](https://www.rainmeter.net/) and [Python](https://www.python.org/downloads/windows/). Start Rainmeter once, then exit it using its tray menu.
-2. Copy **windows/Skins/QabatiyaHUD** into **%USERPROFILE%\Documents\Rainmeter\Skins** or your custom Rainmeter skin directory. Copy **FrostBehind.dll** from **windows/RainmeterData/Plugins** to **%APPDATA%\Rainmeter\Plugins** if you do not already use it.
-3. Copy **windows/RainmeterData/Layouts/QabatiyaHUD_Dual** to **%APPDATA%\Rainmeter\Layouts**. Expand **%USERPROFILE%** in the layout INI using an editor that preserves UTF-16 LE with BOM.
-4. Set **PythonExe** in the installed **@Resources/Runtime.inc** to your actual Python executable path. To use the wallpaper collection, run **python wallpapers/fetch_wallpapers.py** in the extracted folder. For offline initialization with your existing wallpaper, set **WallpaperEnabled** to **false** in **@Resources/State/preferences.json** and run the installed **@Resources/Scripts/update_hud.py** with **QABATIYAHUD_OFFLINE=1** in the environment.
-5. Start Rainmeter. On one monitor, enable the Controller, Monitor1, and desired custom skins in Manage. On two monitors, the bundled named layout is available in **Manage → Layouts**. Save a new layout after adapting positions to your monitors. Automated setup calculates positions for you.
+### 4. ✨ Enjoy
 
-## Removal and recovery
+Open **QabatiyaHUD Settings** from the Start menu on Windows or the app menu on Zorin OS. Choose your language and city. The desktop preview above shows the HUD in use.
 
-Run **Uninstall-Windows.cmd** from the extracted package. It unloads managed HUD sections, restores earlier settings where possible, and leaves shared dependencies, downloaded images, unrelated files, and subsequent edits intact. Reports and backups are under **%LOCALAPPDATA%\QabatiyaHUD**. Interrupted setup records a journal, and the next setup or uninstall run attempts recovery. Installations made manually have no ownership record and must be removed manually.
+## What if something goes wrong?
 
-## FAQ and troubleshooting
+- **I downloaded the wrong thing:** return here and use the button for your system. The correct Windows file ends in `.zip`; the correct Zorin file ends in `.deb`.
+- **I cannot find the download:** open your **Downloads** folder and sort by newest first.
+- **Windows asks what to do with the ZIP:** right-click the ZIP and select **Extract All** first. Then open the new folder and double-click `Install-Windows.cmd`.
+- **The install asks for approval:** approve only if you opened the QabatiyaHUD file you downloaded from this page. If your computer is managed by someone else, ask them.
+- **The app does not open:** restart the computer once and try from the app menu. For more help, see the [Windows guide](docs/README-Windows.md) or the [Zorin OS guide](linux/README.md).
 
-| Question | What to check |
-| --- | --- |
-| Setup did not complete | Check the log under **%LOCALAPPDATA%\QabatiyaHUD**. Keep the extracted files available and rerun setup to let recovery finish. |
-| A widget is off-screen | Rerun setup after changing screen count or resolution. On one screen, use Monitor1 only. |
-| The right wallpaper is covered | Pause wallpaper software such as Lively. If wallpaper integration is enabled, select **تغيير الخلفية الآن**. |
-| Why are prayer times different? | Check the city and method in Settings. The offline solar estimate can differ from your local authority, particularly at high latitudes. |
-| Why are weather or fixtures missing? | Check your city and internet connection. Provider data and free fixture coverage can be incomplete. |
-| Where is the blur? | Use x64 Rainmeter with FrostBehind and Windows transparency effects. The strength depends on Windows composition settings. |
+## More about QabatiyaHUD
 
-See [beta notes](RELEASE.md), [test results](FINAL_REPORT.md), and [contributing](CONTRIBUTING.md). Code is [MIT licensed](LICENSE). The bundled plugin, fonts, and time-zone data retain their own licenses. See the [wallpaper photo credits](wallpapers/PHOTO-CREDITS.md).
+Prayer times include an offline estimate, Hijri and Gregorian dates, a Ramadan countdown, weather and a five-day forecast. Optional widgets include verse and hadith, year progress, football, and markets. Wallpaper rotation, notifications, audio, and display settings are available where supported by your system.
+
+<details>
+<summary>Advanced information and detailed guides</summary>
+
+### Windows
+
+- [Detailed Windows guide](docs/README-Windows.md) — manual installation, Rainmeter and Python requirements, settings, layout, command-line options, removal and recovery.
+- [Windows security and installation safety](SECURITY.md) and [beta release notes](RELEASE.md).
+- The Windows setup can install pinned Rainmeter and Python versions automatically. Rainmeter system-wide setup can ask for administrator approval. The installer checks downloaded components before using them.
+- Optional manual install: first install [Rainmeter x64](https://www.rainmeter.net/) and [Python](https://www.python.org/downloads/windows/), then follow the detailed guide. Most people should use the installer above.
+- For checksum verification, command-line options, offline setup, custom dependencies and manual recovery, see the detailed guide. These steps are optional.
+
+### Zorin OS / Linux
+
+- [Detailed Zorin OS guide](linux/README.md) — supported systems, installation and removal, desktop integration, settings, recovery and development.
+- [Arabic Zorin OS guide](linux/README.ar.md).
+- Open the `.deb` with the Software app to install it. The system package manager handles declared software dependencies. The public Zorin download is a beta; check its release notes for supported versions and known limitations.
+
+### Project and safety
+
+- [Test results](FINAL_REPORT.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [wallpaper photo credits](wallpapers/PHOTO-CREDITS.md).
+- SHA-256 checksum files are attached to releases for anyone who wants to verify a download. Verification steps are in the detailed guides.
+- Never disable Windows security or change its script settings to install QabatiyaHUD. If Windows or your organization blocks an install, stop and ask the device administrator.
+
+</details>
